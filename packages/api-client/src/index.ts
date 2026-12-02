@@ -21,7 +21,7 @@ export class ApiClient {
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      ...options.headers as Record<string, string>,
+      ...(options.headers as Record<string, string>),
     };
 
     if (token) {
@@ -32,6 +32,16 @@ export class ApiClient {
       ...options,
       headers,
     });
+
+    if (response.status === 401) {
+      // Token expired or invalid
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("medicare_token");
+        localStorage.removeItem("medicare_user");
+        window.location.href = "/login";
+      }
+      throw new Error("Authentication failed");
+    }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ detail: "Unknown error" }));
