@@ -8,10 +8,9 @@ from app.api.routers.consultations import router as consultations_router
 from app.api.routers.pharmacy import router as pharmacy_router
 from app.api.routers.lab import router as lab_router
 from app.api.routers.billing import router as billing_router
+from app.api.routers.admissions import router as admissions_router
 
 from app.core.config import settings
-from app.middleware.audit_log import AuditLogMiddleware
-from app.middleware.tenant_scope import TenantScopeMiddleware
 
 app = FastAPI(title="MediCare HMS API", version="0.1.0")
 
@@ -23,9 +22,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.add_middleware(TenantScopeMiddleware)
-app.add_middleware(AuditLogMiddleware)
-
 app.include_router(auth_router, prefix="/auth", tags=["auth"])
 app.include_router(patients_router, prefix="/patients", tags=["patients"])
 app.include_router(appointments_router, prefix="/appointments", tags=["appointments"])
@@ -33,6 +29,7 @@ app.include_router(consultations_router, prefix="/consultations", tags=["consult
 app.include_router(pharmacy_router, prefix="/pharmacy", tags=["pharmacy"])
 app.include_router(lab_router, prefix="/lab", tags=["lab"])
 app.include_router(billing_router, prefix="/billing", tags=["billing"])
+app.include_router(admissions_router, prefix="/admissions", tags=["admissions"])
 
 
 @app.get("/health")

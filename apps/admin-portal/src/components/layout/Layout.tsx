@@ -17,6 +17,8 @@ export default function Layout() {
           <NavLink to="/departments" className={({isActive}) => `px-4 py-3 rounded-lg text-gray-700 ${isActive ? "bg-indigo-50 text-indigo-600 font-medium" : "hover:bg-gray-100"}`}>Departments</NavLink>
           <NavLink to="/reports" className={({isActive}) => `px-4 py-3 rounded-lg text-gray-700 ${isActive ? "bg-indigo-50 text-indigo-600 font-medium" : "hover:bg-gray-100"}`}>Revenue Reports</NavLink>
           <NavLink to="/audit" className={({isActive}) => `px-4 py-3 rounded-lg text-gray-700 ${isActive ? "bg-indigo-50 text-indigo-600 font-medium" : "hover:bg-gray-100"}`}>Audit Log</NavLink>
+          <NavLink to="/bed-board" className={({isActive}) => `px-4 py-3 rounded-lg text-gray-700 ${isActive ? "bg-indigo-50 text-indigo-600 font-medium" : "hover:bg-gray-100"}`}>Bed Board</NavLink>
+          <NavLink to="/admit-discharge" className={({isActive}) => `px-4 py-3 rounded-lg text-gray-700 ${isActive ? "bg-indigo-50 text-indigo-600 font-medium" : "hover:bg-gray-100"}`}>Admit / Discharge</NavLink>
         </nav>
         <div className="p-4 border-t border-gray-200">
           <button onClick={handleLogout} className="w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded">Sign Out</button>

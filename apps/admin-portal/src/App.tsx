@@ -8,6 +8,8 @@ import Doctors from "@/pages/Doctors";
 import Departments from "@/pages/Departments";
 import RevenueReports from "@/pages/RevenueReports";
 import AuditLog from "@/pages/AuditLog";
+import BedBoard from "@/pages/BedBoard";
+import AdmitDischarge from "@/pages/AdmitDischarge";
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -22,6 +24,8 @@ function App() {
             <Route path="departments" element={<Departments />} />
             <Route path="reports" element={<RevenueReports />} />
             <Route path="audit" element={<AuditLog />} />
+            <Route path="bed-board" element={<BedBoard />} />
+            <Route path="admit-discharge" element={<AdmitDischarge />} />
           </Route>
           <Route path="login" element={<Login />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
