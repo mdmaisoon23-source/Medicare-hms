@@ -28,7 +28,7 @@ class ConsultationOut(BaseModel):
     notes: Optional[str] = None
     follow_up_date: Optional[date] = None
     next_appointment_id: Optional[str] = None
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

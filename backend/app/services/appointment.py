@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 
-def create_appointment(db: Session, hospital_id: str, appointment_in: AppointmentCreate, created_by: str | None = None) -> Appointment:
+def create_appointment(db: Session, hospital_id: str, appointment_in: AppointmentCreate, created_by: str | None = None) -> AppointmentOut:
     patient = db.query(Patient).filter(
         Patient.id == appointment_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -70,15 +70,18 @@ def create_appointment(db: Session, hospital_id: str, appointment_in: Appointmen
     db.add(appointment)
     db.commit()
     db.refresh(appointment)
-    return appointment
+    return AppointmentOut.model_validate(appointment)
 
 
-def get_appointment(db: Session, appointment_id: str, hospital_id: str) -> Appointment | None:
-    return db.query(Appointment).filter(
+def get_appointment(db: Session, appointment_id: str, hospital_id: str) -> AppointmentOut | None:
+    appointment = db.query(Appointment).filter(
         Appointment.id == appointment_id,
         Appointment.hospital_id == hospital_id,
         Appointment.deleted_at.is_(None),
     ).first()
+    if not appointment:
+        return None
+    return AppointmentOut.model_validate(appointment)
 
 
 def get_appointments(
@@ -103,10 +106,10 @@ def get_appointments(
 
     total = query.count()
     appointments = query.offset(skip).limit(limit).all()
-    return appointments, total
+    return [AppointmentOut.model_validate(a) for a in appointments], total
 
 
-def update_appointment(db: Session, appointment_id: str, hospital_id: str, appointment_in: AppointmentUpdate) -> Appointment | None:
+def update_appointment(db: Session, appointment_id: str, hospital_id: str, appointment_in: AppointmentUpdate) -> AppointmentOut | None:
     appointment = get_appointment(db, appointment_id, hospital_id)
     if not appointment:
         return None
@@ -116,7 +119,7 @@ def update_appointment(db: Session, appointment_id: str, hospital_id: str, appoi
 
     db.commit()
     db.refresh(appointment)
-    return appointment
+    return AppointmentOut.model_validate(appointment)
 
 
 def soft_delete_appointment(db: Session, appointment_id: str, hospital_id: str) -> bool:

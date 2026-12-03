@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
-from datetime import date
+from datetime import date, datetime
 
 
 class MedicineCreate(BaseModel):
@@ -22,7 +22,7 @@ class MedicineOut(BaseModel):
     form: Optional[str] = None
     hsn_code: Optional[str] = None
     is_active: bool
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -68,7 +68,7 @@ class DispensingOut(BaseModel):
     hospital_id: str
     patient_id: str
     pharmacist_id: str
-    dispensed_at: Optional[str] = None
+    dispensed_at: Optional[datetime] = None
     total_amount: float
 
     class Config:

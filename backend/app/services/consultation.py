@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 
-def create_consultation(db: Session, hospital_id: str, consultation_in: ConsultationCreate) -> Consultation:
+def create_consultation(db: Session, hospital_id: str, consultation_in: ConsultationCreate) -> ConsultationOut:
     patient = db.query(Patient).filter(
         Patient.id == consultation_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -41,15 +41,18 @@ def create_consultation(db: Session, hospital_id: str, consultation_in: Consulta
     db.add(consultation)
     db.commit()
     db.refresh(consultation)
-    return consultation
+    return ConsultationOut.model_validate(consultation)
 
 
-def get_consultation(db: Session, consultation_id: str, hospital_id: str) -> Consultation | None:
-    return db.query(Consultation).filter(
+def get_consultation(db: Session, consultation_id: str, hospital_id: str) -> ConsultationOut | None:
+    consultation = db.query(Consultation).filter(
         Consultation.id == consultation_id,
         Consultation.hospital_id == hospital_id,
         Consultation.deleted_at.is_(None),
     ).first()
+    if not consultation:
+        return None
+    return ConsultationOut.model_validate(consultation)
 
 
 def get_consultations(
@@ -71,10 +74,10 @@ def get_consultations(
 
     total = query.count()
     consultations = query.offset(skip).limit(limit).all()
-    return consultations, total
+    return [ConsultationOut.model_validate(c) for c in consultations], total
 
 
-def update_consultation(db: Session, consultation_id: str, hospital_id: str, consultation_in: ConsultationUpdate) -> Consultation | None:
+def update_consultation(db: Session, consultation_id: str, hospital_id: str, consultation_in: ConsultationUpdate) -> ConsultationOut | None:
     consultation = get_consultation(db, consultation_id, hospital_id)
     if not consultation:
         return None
@@ -84,4 +87,4 @@ def update_consultation(db: Session, consultation_id: str, hospital_id: str, con
 
     db.commit()
     db.refresh(consultation)
-    return consultation
+    return ConsultationOut.model_validate(consultation)

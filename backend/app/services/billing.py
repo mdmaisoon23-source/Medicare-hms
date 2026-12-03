@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 
 
-def create_bill(db: Session, hospital_id: str, bill_in: BillCreate) -> Bill:
+def create_bill(db: Session, hospital_id: str, bill_in: BillCreate) -> BillOut:
     patient = db.query(Patient).filter(
         Patient.id == bill_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -54,15 +54,18 @@ def create_bill(db: Session, hospital_id: str, bill_in: BillCreate) -> Bill:
 
     db.commit()
     db.refresh(bill)
-    return bill
+    return BillOut.model_validate(bill)
 
 
-def get_bill(db: Session, bill_id: str, hospital_id: str) -> Bill | None:
-    return db.query(Bill).filter(
+def get_bill(db: Session, bill_id: str, hospital_id: str) -> BillOut | None:
+    bill = db.query(Bill).filter(
         Bill.id == bill_id,
         Bill.hospital_id == hospital_id,
         Bill.deleted_at.is_(None),
     ).first()
+    if not bill:
+        return None
+    return BillOut.model_validate(bill)
 
 
 def get_bills(
@@ -84,10 +87,10 @@ def get_bills(
 
     total = query.count()
     bills = query.offset(skip).limit(limit).all()
-    return bills, total
+    return [BillOut.model_validate(b) for b in bills], total
 
 
-def record_payment(db: Session, bill_id: str, hospital_id: str, payment_in: PaymentCreate) -> Bill:
+def record_payment(db: Session, bill_id: str, hospital_id: str, payment_in: PaymentCreate) -> BillOut:
     bill = get_bill(db, bill_id, hospital_id)
     if not bill:
         raise ValueError("Bill not found")
@@ -114,4 +117,4 @@ def record_payment(db: Session, bill_id: str, hospital_id: str, payment_in: Paym
 
     db.commit()
     db.refresh(bill)
-    return bill
+    return BillOut.model_validate(bill)

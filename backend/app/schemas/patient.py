@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
-from datetime import date
+from datetime import date, datetime
 
 
 class PatientRegister(BaseModel):
@@ -36,7 +36,7 @@ class PatientOut(BaseModel):
     allergies: Optional[str] = None
     chronic_conditions: Optional[str] = None
     is_active: bool
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

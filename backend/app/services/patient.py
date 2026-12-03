@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from app.models.patient import Patient
 from app.models.hospital import Hospital
 from app.models.user import User
-from app.schemas.patient import PatientRegister, PatientOut
+from app.schemas.patient import PatientRegister, PatientOut, PatientUpdate
 import uuid
 
 
@@ -13,7 +13,7 @@ def generate_uhid(db: Session, hospital_id: str) -> str:
     return f"{prefix}-{count + 1:04d}"
 
 
-def register_patient(db: Session, hospital_id: str, patient_in: PatientRegister) -> Patient:
+def register_patient(db: Session, hospital_id: str, patient_in: PatientRegister) -> PatientOut:
     uhid = patient_in.uhid or generate_uhid(db, hospital_id)
 
     existing = db.query(Patient).filter(Patient.uhid == uhid, Patient.hospital_id == hospital_id).first()
@@ -40,15 +40,18 @@ def register_patient(db: Session, hospital_id: str, patient_in: PatientRegister)
     db.add(patient)
     db.commit()
     db.refresh(patient)
-    return patient
+    return PatientOut.model_validate(patient)
 
 
-def get_patient(db: Session, patient_id: str, hospital_id: str) -> Patient | None:
-    return db.query(Patient).filter(
+def get_patient(db: Session, patient_id: str, hospital_id: str) -> PatientOut | None:
+    patient = db.query(Patient).filter(
         Patient.id == patient_id,
         Patient.hospital_id == hospital_id,
         Patient.deleted_at.is_(None),
     ).first()
+    if not patient:
+        return None
+    return PatientOut.model_validate(patient)
 
 
 def get_patients(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, search: str | None = None):
@@ -66,10 +69,10 @@ def get_patients(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, 
         )
     total = query.count()
     patients = query.offset(skip).limit(limit).all()
-    return patients, total
+    return [PatientOut.model_validate(p) for p in patients], total
 
 
-def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -> Patient | None:
+def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -> PatientOut | None:
     patient = get_patient(db, patient_id, hospital_id)
     if not patient:
         return None
@@ -79,7 +82,7 @@ def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -
 
     db.commit()
     db.refresh(patient)
-    return patient
+    return PatientOut.model_validate(patient)
 
 
 def soft_delete_patient(db: Session, patient_id: str, hospital_id: str) -> bool:

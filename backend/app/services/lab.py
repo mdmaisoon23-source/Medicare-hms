@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 
-def create_lab_test(db: Session, hospital_id: str, test_in: LabTestCreate) -> LabTest:
+def create_lab_test(db: Session, hospital_id: str, test_in: LabTestCreate) -> LabTestOut:
     lab_test = LabTest(
         id=str(uuid.uuid4()),
         hospital_id=hospital_id,
@@ -23,7 +23,7 @@ def create_lab_test(db: Session, hospital_id: str, test_in: LabTestCreate) -> La
     db.add(lab_test)
     db.commit()
     db.refresh(lab_test)
-    return lab_test
+    return LabTestOut.model_validate(lab_test)
 
 
 def get_lab_tests(db: Session, hospital_id: str, skip: int = 0, limit: int = 50):
@@ -33,10 +33,10 @@ def get_lab_tests(db: Session, hospital_id: str, skip: int = 0, limit: int = 50)
     )
     total = query.count()
     tests = query.offset(skip).limit(limit).all()
-    return tests, total
+    return [LabTestOut.model_validate(t) for t in tests], total
 
 
-def create_lab_order(db: Session, hospital_id: str, order_in: LabOrderCreate) -> LabOrder:
+def create_lab_order(db: Session, hospital_id: str, order_in: LabOrderCreate) -> LabOrderOut:
     patient = db.query(Patient).filter(
         Patient.id == order_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -58,7 +58,7 @@ def create_lab_order(db: Session, hospital_id: str, order_in: LabOrderCreate) ->
     db.add(order)
     db.commit()
     db.refresh(order)
-    return order
+    return LabOrderOut.model_validate(order)
 
 
 def get_lab_orders(
@@ -77,10 +77,10 @@ def get_lab_orders(
 
     total = query.count()
     orders = query.offset(skip).limit(limit).all()
-    return orders, total
+    return [LabOrderOut.model_validate(o) for o in orders], total
 
 
-def enter_lab_result(db: Session, order_id: str, hospital_id: str, result_in: LabResultEntry) -> LabOrder:
+def enter_lab_result(db: Session, order_id: str, hospital_id: str, result_in: LabResultEntry) -> LabOrderOut:
     order = db.query(LabOrder).filter(
         LabOrder.id == order_id,
         LabOrder.hospital_id == hospital_id,
@@ -96,4 +96,4 @@ def enter_lab_result(db: Session, order_id: str, hospital_id: str, result_in: La
 
     db.commit()
     db.refresh(order)
-    return order
+    return LabOrderOut.model_validate(order)

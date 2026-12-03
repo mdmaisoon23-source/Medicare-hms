@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
-from datetime import date
+from datetime import date, datetime
 
 
 class AppointmentCreate(BaseModel):
@@ -24,7 +24,7 @@ class AppointmentOut(BaseModel):
     token_number: Optional[int] = None
     reason: Optional[str] = None
     created_by: Optional[str] = None
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

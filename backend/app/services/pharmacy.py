@@ -13,7 +13,7 @@ import uuid
 from datetime import datetime, timezone
 
 
-def create_medicine(db: Session, hospital_id: str, medicine_in: MedicineCreate) -> Medicine:
+def create_medicine(db: Session, hospital_id: str, medicine_in: MedicineCreate) -> MedicineOut:
     medicine = Medicine(
         id=str(uuid.uuid4()),
         hospital_id=hospital_id,
@@ -27,7 +27,7 @@ def create_medicine(db: Session, hospital_id: str, medicine_in: MedicineCreate) 
     db.add(medicine)
     db.commit()
     db.refresh(medicine)
-    return medicine
+    return MedicineOut.model_validate(medicine)
 
 
 def get_medicines(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, search: str | None = None):
@@ -43,10 +43,10 @@ def get_medicines(db: Session, hospital_id: str, skip: int = 0, limit: int = 50,
         )
     total = query.count()
     medicines = query.offset(skip).limit(limit).all()
-    return medicines, total
+    return [MedicineOut.model_validate(m) for m in medicines], total
 
 
-def create_medicine_batch(db: Session, hospital_id: str, batch_in: MedicineBatchCreate) -> MedicineBatch:
+def create_medicine_batch(db: Session, hospital_id: str, batch_in: MedicineBatchCreate) -> MedicineBatchOut:
     batch = MedicineBatch(
         id=str(uuid.uuid4()),
         medicine_id=batch_in.medicine_id,
@@ -63,10 +63,10 @@ def create_medicine_batch(db: Session, hospital_id: str, batch_in: MedicineBatch
     db.add(batch)
     db.commit()
     db.refresh(batch)
-    return batch
+    return MedicineBatchOut.model_validate(batch)
 
 
-def dispense_medicine(db: Session, hospital_id: str, dispensing_in: DispensingCreate, pharmacist_id: str) -> Dispensing:
+def dispense_medicine(db: Session, hospital_id: str, dispensing_in: DispensingCreate, pharmacist_id: str) -> DispensingOut:
     patient = db.query(Patient).filter(
         Patient.id == dispensing_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -114,7 +114,7 @@ def dispense_medicine(db: Session, hospital_id: str, dispensing_in: DispensingCr
 
     db.commit()
     db.refresh(dispensing)
-    return dispensing
+    return DispensingOut.model_validate(dispensing)
 
 
 def get_low_stock_alerts(db: Session, hospital_id: str, threshold: int = 10):
