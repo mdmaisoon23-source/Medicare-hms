@@ -62,3 +62,10 @@ export function hasRole(allowedRoles: string[]): boolean {
   if (!user) return false;
   return allowedRoles.includes(user.role);
 }
+
+// Pages
+export { SignIn } from "./pages/SignIn";
+export { AccessDenied } from "./pages/AccessDenied";
+
+// Components
+export { LoginForm } from "./components/LoginForm";

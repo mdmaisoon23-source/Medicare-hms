@@ -8,3 +8,8 @@ export { ErrorAlert } from "./components/ErrorAlert";
 export { SkeletonLoader } from "./components/SkeletonLoader";
 export { Table, TableHeader, TableRow, TableCell, TableHead } from "./components/Table";
 export { Modal } from "./components/Modal";
+export { StatCard } from "./components/StatCard";
+export { Toast, ToastContainer } from "./components/Toast";
+export { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/Tabs";
+export { Sparkline, BarChart } from "./components/Chart";
+export { Sidebar, TopBar, Breadcrumbs } from "./components/Sidebar";
