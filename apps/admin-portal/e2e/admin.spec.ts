@@ -16,12 +16,12 @@ test.describe("Admin Portal", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("should access bed board", async ({ page }) => {
+  test("should navigate to Staff Management", async ({ page }) => {
     await page.fill('input[type="email"]', "admin@medicare.com");
     await page.fill('input[type="password"]', "Admin123!");
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL("/");
-    await page.click('text=Bed Board');
-    await expect(page.locator("h1")).toContainText("Bed Board");
+    await page.click('text=Staff Management');
+    await expect(page.locator("h1")).toContainText("Staff Management");
   });
 });

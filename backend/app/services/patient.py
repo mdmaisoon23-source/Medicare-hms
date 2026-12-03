@@ -7,7 +7,6 @@ import uuid
 
 
 def generate_uhid(db: Session, hospital_id: str) -> str:
-    """Generate a unique UHID for a patient."""
     hospital = db.query(Hospital).filter(Hospital.id == hospital_id).first()
     prefix = hospital.code if hospital else "H"
     count = db.query(Patient).filter(Patient.hospital_id == hospital_id).count()
@@ -15,7 +14,6 @@ def generate_uhid(db: Session, hospital_id: str) -> str:
 
 
 def register_patient(db: Session, hospital_id: str, patient_in: PatientRegister) -> Patient:
-    """Register a new patient with UHID."""
     uhid = patient_in.uhid or generate_uhid(db, hospital_id)
 
     existing = db.query(Patient).filter(Patient.uhid == uhid, Patient.hospital_id == hospital_id).first()
@@ -46,7 +44,6 @@ def register_patient(db: Session, hospital_id: str, patient_in: PatientRegister)
 
 
 def get_patient(db: Session, patient_id: str, hospital_id: str) -> Patient | None:
-    """Get a patient by ID, scoped to hospital."""
     return db.query(Patient).filter(
         Patient.id == patient_id,
         Patient.hospital_id == hospital_id,
@@ -54,14 +51,7 @@ def get_patient(db: Session, patient_id: str, hospital_id: str) -> Patient | Non
     ).first()
 
 
-def get_patients(
-    db: Session,
-    hospital_id: str,
-    skip: int = 0,
-    limit: int = 50,
-    search: str | None = None,
-):
-    """List patients for a hospital with pagination and optional search."""
+def get_patients(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, search: str | None = None):
     query = db.query(Patient).filter(
         Patient.hospital_id == hospital_id,
         Patient.deleted_at.is_(None),
@@ -80,7 +70,6 @@ def get_patients(
 
 
 def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -> Patient | None:
-    """Update patient details."""
     patient = get_patient(db, patient_id, hospital_id)
     if not patient:
         return None
@@ -94,7 +83,6 @@ def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -
 
 
 def soft_delete_patient(db: Session, patient_id: str, hospital_id: str) -> bool:
-    """Soft delete a patient (never hard delete medical records)."""
     from datetime import datetime, timezone
     patient = get_patient(db, patient_id, hospital_id)
     if not patient:

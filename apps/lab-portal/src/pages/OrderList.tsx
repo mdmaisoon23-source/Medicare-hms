@@ -11,7 +11,7 @@ export default function OrderList() {
   const loadOrders = async () => {
     try {
       const res = await fetch("http://localhost:8000/api/v1/lab/orders/");
-      if (responseOk(res)) {
+      if (res.ok) {
         const data = await res.json();
         setOrders(data.orders || []);
       }
@@ -21,8 +21,6 @@ export default function OrderList() {
       setLoading(false);
     }
   };
-
-  const responseOk = (res: Response) => res.ok;
 
   const updateStatus = async (id: string, status: string) => {
     try {
@@ -40,9 +38,7 @@ export default function OrderList() {
     }
   };
 
-  useEffect(() => {
-    loadOrders();
-  }, []);
+  useEffect(() => { loadOrders(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -50,11 +46,9 @@ export default function OrderList() {
         <h1 className="text-2xl font-bold text-gray-900">Lab Orders</h1>
         <p className="text-gray-600">View and manage lab orders</p>
       </div>
-
       {message && (
         <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>
       )}
-
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         {loading ? (
           <div className="p-4">Loading...</div>
@@ -80,29 +74,10 @@ export default function OrderList() {
                     <td className="py-3 px-4 text-gray-900">{o.test_id}</td>
                     <td className="py-3 px-4 text-gray-900">{o.ordered_by}</td>
                     <td className="py-3 px-4 text-gray-900">{o.order_date}</td>
-                    <td className="py-3 px-4">
-                      <Badge variant={o.status === "completed" ? "success" : o.status === "ordered" ? "info" : "warning"}>
-                        {o.status}
-                      </Badge>
-                    </td>
+                    <td className="py-3 px-4"><Badge variant={o.status === "completed" ? "success" : "info"}>{o.status}</Badge></td>
                     <td className="py-3 px-4">
                       {o.status === "ordered" && (
-                        <Button
-                          onClick={() => updateStatus(o.id, "sample_collected")}
-                          variant="success"
-                          size="sm"
-                        >
-                          Collect Sample
-                        </Button>
-                      )}
-                      {o.status === "sample_collected" && (
-                        <Button
-                          onClick={() => updateStatus(o.id, "completed")}
-                          variant="success"
-                          size="sm"
-                        >
-                          Complete
-                        </Button>
+                        <Button onClick={() => updateStatus(o.id, "sample_collected")} variant="success" size="sm">Collect Sample</Button>
                       )}
                     </td>
                   </tr>

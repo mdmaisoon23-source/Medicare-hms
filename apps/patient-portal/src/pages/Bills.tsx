@@ -21,9 +21,7 @@ export default function Bills() {
     }
   };
 
-  useEffect(() => {
-    loadBills();
-  }, []);
+  useEffect(() => { loadBills(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -31,11 +29,9 @@ export default function Bills() {
         <h1 className="text-2xl font-bold text-gray-900">Bills & Payments</h1>
         <p className="text-gray-600">View bills and make payments</p>
       </div>
-
       {message && (
         <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>
       )}
-
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         {loading ? (
           <div className="p-4">Loading...</div>
@@ -62,11 +58,7 @@ export default function Bills() {
                     <td className="py-3 px-4 text-gray-900">₹{b.grand_total}</td>
                     <td className="py-3 px-4 text-gray-900">₹{b.amount_paid}</td>
                     <td className="py-3 px-4 text-gray-900">₹{b.amount_due}</td>
-                    <td className="py-3 px-4">
-                      <Badge variant={b.status === "paid" ? "success" : b.status === "partial" ? "warning" : "info"}>
-                        {b.status}
-                      </Badge>
-                    </td>
+                    <td className="py-3 px-4"><Badge variant={b.status === "paid" ? "success" : b.status === "partial" ? "warning" : "info"}>{b.status}</Badge></td>
                   </tr>
                 ))}
               </tbody>

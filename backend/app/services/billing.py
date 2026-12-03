@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 
 
 def create_bill(db: Session, hospital_id: str, bill_in: BillCreate) -> Bill:
-    """Create a new bill with GST, discounts, and line items."""
     patient = db.query(Patient).filter(
         Patient.id == bill_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -59,7 +58,6 @@ def create_bill(db: Session, hospital_id: str, bill_in: BillCreate) -> Bill:
 
 
 def get_bill(db: Session, bill_id: str, hospital_id: str) -> Bill | None:
-    """Get a bill by ID, scoped to hospital."""
     return db.query(Bill).filter(
         Bill.id == bill_id,
         Bill.hospital_id == hospital_id,
@@ -75,7 +73,6 @@ def get_bills(
     status: str | None = None,
     patient_id: str | None = None,
 ):
-    """List bills with filtering and pagination."""
     query = db.query(Bill).filter(
         Bill.hospital_id == hospital_id,
         Bill.deleted_at.is_(None),
@@ -91,7 +88,6 @@ def get_bills(
 
 
 def record_payment(db: Session, bill_id: str, hospital_id: str, payment_in: PaymentCreate) -> Bill:
-    """Record a payment against a bill."""
     bill = get_bill(db, bill_id, hospital_id)
     if not bill:
         raise ValueError("Bill not found")

@@ -16,7 +16,7 @@ test.describe("Doctor Portal", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("should access patient queue", async ({ page }) => {
+  test("should navigate to Patient Queue", async ({ page }) => {
     await page.fill('input[type="email"]', "doctor@medicare.com");
     await page.fill('input[type="password"]', "Doctor123!");
     await page.click('button[type="submit"]');

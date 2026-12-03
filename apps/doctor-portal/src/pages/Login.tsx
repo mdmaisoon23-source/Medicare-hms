@@ -19,9 +19,7 @@ export default function Login() {
     setError("");
     try {
       const res = await api.post<{ access_token: string }>("/auth/login", { email, password });
-      // Fetch user info
       const userRes = await api.get<any>("/auth/me", { headers: { Authorization: `Bearer ${res.access_token}` } });
-      // Store token with request
       localStorage.setItem("medicare_token", res.access_token);
       localStorage.setItem("medicare_user", JSON.stringify(userRes));
       login(res.access_token, userRes);

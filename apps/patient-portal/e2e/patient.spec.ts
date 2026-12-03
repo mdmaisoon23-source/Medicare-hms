@@ -16,12 +16,12 @@ test.describe("Patient Portal", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("should access medical records", async ({ page }) => {
+  test("should navigate to Profile", async ({ page }) => {
     await page.fill('input[type="email"]', "patient@medicare.com");
     await page.fill('input[type="password"]', "Patient123!");
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL("/");
-    await page.click('text=Medical Records');
-    await expect(page.locator("h1")).toContainText("Medical Records");
+    await page.click('text=Profile');
+    await expect(page.locator("h1")).toContainText("Profile");
   });
 });

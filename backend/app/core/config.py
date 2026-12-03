@@ -2,6 +2,11 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    """Application settings loaded from environment variables.
+
+    Never hardcode credentials. All values come from .env or the environment.
+    """
+
     DATABASE_URL: str
     SECRET_KEY: str
     ALGORITHM: str = "HS256"

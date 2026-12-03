@@ -21,9 +21,7 @@ export default function BedBoard() {
     }
   };
 
-  useEffect(() => {
-    loadBedBoard();
-  }, []);
+  useEffect(() => { loadBedBoard(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -31,11 +29,9 @@ export default function BedBoard() {
         <h1 className="text-2xl font-bold text-gray-900">Bed Board</h1>
         <p className="text-gray-600">View bed occupancy across all wards</p>
       </div>
-
       {message && (
         <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>
       )}
-
       {loading ? (
         <div className="p-4">Loading...</div>
       ) : (
@@ -44,9 +40,7 @@ export default function BedBoard() {
             <Card key={ward.ward_id}>
               <div className="flex justify-between items-center mb-3">
                 <h3 className="text-lg font-bold text-gray-900">{ward.ward_name}</h3>
-                <Badge variant="info">
-                  {ward.beds.length} beds
-                </Badge>
+                <Badge variant="info">{ward.beds.length} beds</Badge>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
@@ -63,11 +57,7 @@ export default function BedBoard() {
                       <tr key={bed.id} className="border-b border-gray-100">
                         <td className="py-3 px-4 text-gray-900">{bed.bed_number}</td>
                         <td className="py-3 px-4 text-gray-900">{bed.bed_type}</td>
-                        <td className="py-3 px-4">
-                          <Badge variant={bed.status === "vacant" ? "success" : "error"}>
-                            {bed.status}
-                          </Badge>
-                        </td>
+                        <td className="py-3 px-4"><Badge variant={bed.status === "vacant" ? "success" : "error"}>{bed.status}</Badge></td>
                         <td className="py-3 px-4 text-gray-900">₹{bed.daily_rate}</td>
                       </tr>
                     ))}

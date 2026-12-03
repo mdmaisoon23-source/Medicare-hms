@@ -30,9 +30,7 @@ export default function PatientQueue() {
     }
   };
 
-  useEffect(() => {
-    loadQueue();
-  }, []);
+  useEffect(() => { loadQueue(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -40,11 +38,9 @@ export default function PatientQueue() {
         <h1 className="text-2xl font-bold text-gray-900">Patient Queue</h1>
         <p className="text-gray-600">View patients waiting for consultation</p>
       </div>
-
       {message && (
         <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>
       )}
-
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         {loading ? (
           <div className="p-4">Loading...</div>
@@ -69,21 +65,11 @@ export default function PatientQueue() {
                     <td className="py-3 px-4 text-gray-900">{a.patient_id}</td>
                     <td className="py-3 px-4 text-gray-900">{a.doctor_id}</td>
                     <td className="py-3 px-4 text-gray-900">{a.appointment_date}</td>
-                    <td className="py-3 px-4">
-                      <Badge variant={a.status === "checked_in" ? "success" : "info"}>
-                        {a.status}
-                      </Badge>
-                    </td>
+                    <td className="py-3 px-4"><Badge variant={a.status === "checked_in" ? "success" : "info"}>{a.status}</Badge></td>
                     <td className="py-3 px-4 text-gray-900">{a.token_number || "--"}</td>
                     <td className="py-3 px-4">
                       {a.status === "scheduled" && (
-                        <Button
-                          onClick={() => checkIn(a.id)}
-                          variant="success"
-                          size="sm"
-                        >
-                          Check In
-                        </Button>
+                        <Button onClick={() => checkIn(a.id)} variant="success" size="sm">Check In</Button>
                       )}
                     </td>
                   </tr>

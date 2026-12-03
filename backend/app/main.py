@@ -9,20 +9,22 @@ from app.api.routers.pharmacy import router as pharmacy_router
 from app.api.routers.lab import router as lab_router
 from app.api.routers.billing import router as billing_router
 from app.api.routers.admissions import router as admissions_router
-
-from app.core.config import settings
+from app.api.routers.hospitals import router as hospitals_router
+from app.api.routers.users import router as users_router
 
 app = FastAPI(title="MediCare HMS API", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in settings.BACKEND_CORS_ORIGINS.split(",")],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(auth_router, prefix="/auth", tags=["auth"])
+app.include_router(hospitals_router, prefix="/hospitals", tags=["hospitals"])
+app.include_router(users_router, prefix="/users", tags=["users"])
 app.include_router(patients_router, prefix="/patients", tags=["patients"])
 app.include_router(appointments_router, prefix="/appointments", tags=["appointments"])
 app.include_router(consultations_router, prefix="/consultations", tags=["consultations"])

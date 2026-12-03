@@ -16,7 +16,7 @@ test.describe("Pharmacy Portal", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("should access medicine master", async ({ page }) => {
+  test("should navigate to Medicine Master", async ({ page }) => {
     await page.fill('input[type="email"]', "pharmacist@medicare.com");
     await page.fill('input[type="password"]', "Pharmacist123!");
     await page.click('button[type="submit"]');

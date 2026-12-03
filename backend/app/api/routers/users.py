@@ -1,0 +1,58 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.db.session import SessionLocal
+from app.models.user import User
+from app.models.hospital import Hospital
+from app.core.security import get_password_hash
+from app.schemas.user import UserCreate, UserOut, UserUpdate
+
+router = APIRouter()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@router.post("/", response_model=UserOut)
+def create_user(user_in: UserCreate, db: Session = Depends(get_db)):
+    existing = db.query(User).filter(User.email == user_in.email).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    hospital = db.query(Hospital).filter(Hospital.is_active == True).first()
+    if not hospital:
+        raise HTTPException(status_code=400, detail="No active hospital found")
+
+    user = User(
+        id=user_in.email.replace("@", "_").replace(".", "_") + "_" + str(hash(user_in.email))[:8],
+        email=user_in.email,
+        hashed_password=get_password_hash(user_in.password),
+        full_name=user_in.full_name,
+        role=user_in.role,
+        phone=user_in.phone,
+        hospital_id=hospital.id,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@router.get("/", response_model=list[UserOut])
+def list_users(db: Session = Depends(get_db)):
+    return db.query(User).filter(User.deleted_at.is_(None)).all()
+
+
+@router.get("/{user_id}", response_model=UserOut)
+def get_user(user_id: str, db: Session = Depends(get_db)):
+    user = db.query(User).filter(
+        User.id == user_id,
+        User.deleted_at.is_(None),
+    ).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user

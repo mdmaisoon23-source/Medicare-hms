@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
 from app.models.hospital import Hospital
@@ -24,7 +24,6 @@ def get_db():
 
 @router.post("/", response_model=PatientOut)
 def register_patient_endpoint(patient_in: PatientRegister, db: Session = Depends(get_db)):
-    # Get hospital from context (simplified - in production from JWT)
     hospital = db.query(Hospital).filter(Hospital.is_active == True).first()
     if not hospital:
         raise HTTPException(status_code=400, detail="No active hospital found")

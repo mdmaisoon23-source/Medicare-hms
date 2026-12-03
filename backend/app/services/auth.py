@@ -6,13 +6,11 @@ from app.schemas.auth import UserRegister, UserLogin, Token, UserOut
 
 
 def register_user(db: Session, user_in: UserRegister) -> User:
-    """Register a new user. Returns the created User."""
     existing = db.query(User).filter(User.email == user_in.email).first()
     if existing:
         raise ValueError("Email already registered")
 
-    hospital = db.query(Hospital).filter(Hospital.id == user_in.hospital_id).first() if hasattr(user_in, 'hospital_id') else None
-    # If no hospital specified, use default or first active hospital
+    hospital = db.query(Hospital).filter(Hospital.id == user_in.hospital_id).first() if hasattr(user_in, 'hospital_id') and user_in.hospital_id else None
     if not hospital:
         hospital = db.query(Hospital).filter(Hospital.is_active == True).first()
         if not hospital:
@@ -35,7 +33,6 @@ def register_user(db: Session, user_in: UserRegister) -> User:
 
 
 def authenticate_user(db: Session, email: str, password: str) -> User | None:
-    """Verify credentials and return the User if valid."""
     user = db.query(User).filter(User.email == email.lower(), User.is_active == True).first()
     if not user:
         return None
@@ -45,7 +42,6 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
 
 
 def create_token_for_user(user: User) -> Token:
-    """Create a JWT access token for the user."""
     access_token = create_access_token(
         data={
             "sub": user.id,

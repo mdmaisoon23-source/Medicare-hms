@@ -14,7 +14,6 @@ from datetime import datetime, timezone
 
 
 def create_medicine(db: Session, hospital_id: str, medicine_in: MedicineCreate) -> Medicine:
-    """Create a new medicine in the master catalog."""
     medicine = Medicine(
         id=str(uuid.uuid4()),
         hospital_id=hospital_id,
@@ -32,7 +31,6 @@ def create_medicine(db: Session, hospital_id: str, medicine_in: MedicineCreate) 
 
 
 def get_medicines(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, search: str | None = None):
-    """List medicines with pagination and optional search."""
     query = db.query(Medicine).filter(
         Medicine.hospital_id == hospital_id,
         Medicine.deleted_at.is_(None),
@@ -49,7 +47,6 @@ def get_medicines(db: Session, hospital_id: str, skip: int = 0, limit: int = 50,
 
 
 def create_medicine_batch(db: Session, hospital_id: str, batch_in: MedicineBatchCreate) -> MedicineBatch:
-    """Receive a new medicine batch (stock in)."""
     batch = MedicineBatch(
         id=str(uuid.uuid4()),
         medicine_id=batch_in.medicine_id,
@@ -70,7 +67,6 @@ def create_medicine_batch(db: Session, hospital_id: str, batch_in: MedicineBatch
 
 
 def dispense_medicine(db: Session, hospital_id: str, dispensing_in: DispensingCreate, pharmacist_id: str) -> Dispensing:
-    """Dispense medicine with atomic inventory deduction. Stock must never go negative."""
     patient = db.query(Patient).filter(
         Patient.id == dispensing_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -81,7 +77,6 @@ def dispense_medicine(db: Session, hospital_id: str, dispensing_in: DispensingCr
 
     total_amount = 0.0
 
-    # Validate and deduct stock for each item
     for item in dispensing_in.items:
         batch = db.query(MedicineBatch).filter(
             MedicineBatch.id == item["medicine_batch_id"],
@@ -123,7 +118,6 @@ def dispense_medicine(db: Session, hospital_id: str, dispensing_in: DispensingCr
 
 
 def get_low_stock_alerts(db: Session, hospital_id: str, threshold: int = 10):
-    """Get medicine batches with low stock."""
     return db.query(MedicineBatch).filter(
         MedicineBatch.hospital_id == hospital_id,
         MedicineBatch.remaining_quantity <= threshold,
@@ -132,7 +126,6 @@ def get_low_stock_alerts(db: Session, hospital_id: str, threshold: int = 10):
 
 
 def get_expiry_alerts(db: Session, hospital_id: str, days_ahead: int = 30):
-    """Get medicine batches expiring soon."""
     from datetime import date, timedelta
     cutoff = date.today() + timedelta(days=days_ahead)
     return db.query(MedicineBatch).filter(

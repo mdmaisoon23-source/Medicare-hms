@@ -1,8 +1,8 @@
 """initial schema
 
-Revision ID: 0dd6d28ca384
+Revision ID: 852b6ca04bc7
 Revises: 
-Create Date: 2026-12-02 21:05:05.777347
+Create Date: 2026-12-03 11:14:51.648811
 
 """
 from typing import Sequence, Union
@@ -11,14 +11,15 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision: str = '0dd6d28ca384'
+# revision identifiers, used by Alembic.
+revision: str = '852b6ca04bc7'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    # 1. hospitals
+    # ### hospitals ###
     op.create_table(
         'hospitals',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -35,7 +36,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_hospitals_code'), 'hospitals', ['code'], unique=True)
 
-    # 2. users
+    # ### users ###
     op.create_table(
         'users',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -56,7 +57,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_users_hospital_id'), 'users', ['hospital_id'], unique=False)
     op.create_index(op.f('ix_users_role'), 'users', ['role'], unique=False)
 
-    # 3. patients
+    # ### patients ###
     op.create_table(
         'patients',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -86,7 +87,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_patients_uhid'), 'patients', ['uhid'], unique=True)
     op.create_index(op.f('ix_patients_user_id'), 'patients', ['user_id'], unique=False)
 
-    # 4. patient_visits
+    # ### patient_visits ###
     op.create_table(
         'patient_visits',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -108,7 +109,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_patient_visits_visit_date'), 'patient_visits', ['visit_date'], unique=False)
     op.create_index(op.f('ix_patient_visits_visit_number'), 'patient_visits', ['visit_number'], unique=False)
 
-    # 5. doctors
+    # ### doctors ###
     op.create_table(
         'doctors',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -127,7 +128,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_doctors_hospital_id'), 'doctors', ['hospital_id'], unique=False)
     op.create_index(op.f('ix_doctors_user_id'), 'doctors', ['user_id'], unique=True)
 
-    # 6. doctor_schedules
+    # ### doctor_schedules ###
     op.create_table(
         'doctor_schedules',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -147,7 +148,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_doctor_schedules_doctor_id'), 'doctor_schedules', ['doctor_id'], unique=False)
     op.create_index(op.f('ix_doctor_schedules_hospital_id'), 'doctor_schedules', ['hospital_id'], unique=False)
 
-    # 7. appointment_slots
+    # ### appointment_slots ###
     op.create_table(
         'appointment_slots',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -164,7 +165,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_appointment_slots_appointment_date'), 'appointment_slots', ['appointment_date'], unique=False)
     op.create_index(op.f('ix_appointment_slots_schedule_id'), 'appointment_slots', ['schedule_id'], unique=False)
 
-    # 8. appointments
+    # ### appointments ###
     op.create_table(
         'appointments',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -200,7 +201,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_appointments_visit_id'), 'appointments', ['visit_id'], unique=False)
     op.create_index('idx_appointments_hospital_doctor_date', 'appointments', ['hospital_id', 'doctor_id', 'appointment_date'], unique=False)
 
-    # 9. medicines
+    # ### medicines ###
     op.create_table(
         'medicines',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -220,7 +221,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_medicines_hospital_id'), 'medicines', ['hospital_id'], unique=False)
 
-    # 10. suppliers
+    # ### suppliers ###
     op.create_table(
         'suppliers',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -240,7 +241,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_suppliers_hospital_id'), 'suppliers', ['hospital_id'], unique=False)
 
-    # 11. consultations
+    # ### consultations ###
     op.create_table(
         'consultations',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -271,7 +272,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_consultations_patient_id'), 'consultations', ['patient_id'], unique=False)
     op.create_index(op.f('ix_consultations_visit_id'), 'consultations', ['visit_id'], unique=False)
 
-    # 12. e_prescriptions
+    # ### e_prescriptions ###
     op.create_table(
         'e_prescriptions',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -291,7 +292,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_e_prescriptions_consultation_id'), 'e_prescriptions', ['consultation_id'], unique=False)
     op.create_index(op.f('ix_e_prescriptions_medicine_id'), 'e_prescriptions', ['medicine_id'], unique=False)
 
-    # 13. purchase_orders
+    # ### purchase_orders ###
     op.create_table(
         'purchase_orders',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -311,7 +312,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_purchase_orders_po_number'), 'purchase_orders', ['po_number'], unique=True)
     op.create_index(op.f('ix_purchase_orders_supplier_id'), 'purchase_orders', ['supplier_id'], unique=False)
 
-    # 14. grn
+    # ### grn ###
     op.create_table(
         'grn',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -332,7 +333,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_grn_po_id'), 'grn', ['po_id'], unique=False)
     op.create_index(op.f('ix_grn_received_by'), 'grn', ['received_by'], unique=False)
 
-    # 15. medicine_batches
+    # ### medicine_batches ###
     op.create_table(
         'medicine_batches',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -361,7 +362,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_medicine_batches_supplier_id'), 'medicine_batches', ['supplier_id'], unique=False)
     op.create_index('idx_medicine_batches_hospital_medicine', 'medicine_batches', ['hospital_id', 'medicine_id'], unique=False)
 
-    # 16. dispensings
+    # ### dispensings ###
     op.create_table(
         'dispensings',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -384,7 +385,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_dispensings_pharmacist_id'), 'dispensings', ['pharmacist_id'], unique=False)
     op.create_index(op.f('ix_dispensings_prescription_id'), 'dispensings', ['prescription_id'], unique=False)
 
-    # 17. dispensing_items
+    # ### dispensing_items ###
     op.create_table(
         'dispensing_items',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -400,7 +401,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_dispensing_items_dispensing_id'), 'dispensing_items', ['dispensing_id'], unique=False)
     op.create_index(op.f('ix_dispensing_items_medicine_batch_id'), 'dispensing_items', ['medicine_batch_id'], unique=False)
 
-    # 18. lab_tests
+    # ### lab_tests ###
     op.create_table(
         'lab_tests',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -420,7 +421,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_lab_tests_hospital_id'), 'lab_tests', ['hospital_id'], unique=False)
 
-    # 19. lab_orders
+    # ### lab_orders ###
     op.create_table(
         'lab_orders',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -458,7 +459,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_lab_orders_test_id'), 'lab_orders', ['test_id'], unique=False)
     op.create_index(op.f('ix_lab_orders_verified_by'), 'lab_orders', ['verified_by'], unique=False)
 
-    # 20. lab_samples
+    # ### lab_samples ###
     op.create_table(
         'lab_samples',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -478,7 +479,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_lab_samples_sample_id'), 'lab_samples', ['sample_id'], unique=True)
     op.create_index(op.f('ix_lab_samples_status'), 'lab_samples', ['status'], unique=False)
 
-    # 21. bills
+    # ### bills ###
     op.create_table(
         'bills',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -509,7 +510,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_bills_patient_id'), 'bills', ['patient_id'], unique=False)
     op.create_index(op.f('ix_bills_status'), 'bills', ['status'], unique=False)
 
-    # 22. bill_items
+    # ### bill_items ###
     op.create_table(
         'bill_items',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -525,7 +526,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_bill_items_bill_id'), 'bill_items', ['bill_id'], unique=False)
 
-    # 23. payments
+    # ### payments ###
     op.create_table(
         'payments',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -543,7 +544,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_payments_paid_at'), 'payments', ['paid_at'], unique=False)
     op.create_index(op.f('ix_payments_received_by'), 'payments', ['received_by'], unique=False)
 
-    # 24. wards
+    # ### wards ###
     op.create_table(
         'wards',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -559,7 +560,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_wards_hospital_id'), 'wards', ['hospital_id'], unique=False)
 
-    # 25. beds
+    # ### beds ###
     op.create_table(
         'beds',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -577,7 +578,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_beds_status'), 'beds', ['status'], unique=False)
     op.create_index(op.f('ix_beds_ward_id'), 'beds', ['ward_id'], unique=False)
 
-    # 26. admissions
+    # ### admissions ###
     op.create_table(
         'admissions',
         sa.Column('id', sa.String(length=36), nullable=False),
@@ -604,7 +605,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_admissions_patient_id'), 'admissions', ['patient_id'], unique=False)
     op.create_index(op.f('ix_admissions_status'), 'admissions', ['status'], unique=False)
 
-    # 27. audit_logs
+    # ### audit_logs ###
     op.create_table(
         'audit_logs',
         sa.Column('id', sa.String(length=36), nullable=False),

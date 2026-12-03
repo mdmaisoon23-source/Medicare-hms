@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { saveToken, getToken, removeToken, saveUser, getUser, removeUser, isAuthenticated } from "@medi-care/auth";
+import { saveToken, getToken, removeToken, saveUser, getUser, removeUser } from "@medi-care/auth";
 import { User } from "@medi-care/types";
 
 interface AuthContextType {
@@ -45,9 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAuthenticated(false);
   };
 
-  if (loading) {
-    return null;
-  }
+  if (loading) return null;
 
   return (
     <AuthContext.Provider value={{ user, token, isAuthenticated, login, logout }}>

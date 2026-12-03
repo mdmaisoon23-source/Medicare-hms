@@ -1,1 +1,0 @@
-# MediCare HMS backend package

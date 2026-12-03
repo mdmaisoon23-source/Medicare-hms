@@ -54,7 +54,6 @@ def get_beds(db: Session, hospital_id: str):
 
 
 def get_bed_board(db: Session, hospital_id: str):
-    """Get bed occupancy status for all wards."""
     wards = db.query(Ward).filter(
         Ward.hospital_id == hospital_id,
         Ward.deleted_at.is_(None),

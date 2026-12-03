@@ -10,8 +10,6 @@ from datetime import datetime, timezone
 
 
 def create_appointment(db: Session, hospital_id: str, appointment_in: AppointmentCreate, created_by: str | None = None) -> Appointment:
-    """Create a new appointment with token number."""
-    # Verify patient and doctor belong to the same hospital
     patient = db.query(Patient).filter(
         Patient.id == appointment_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -27,7 +25,6 @@ def create_appointment(db: Session, hospital_id: str, appointment_in: Appointmen
     if not doctor:
         raise ValueError("Doctor not found in this hospital")
 
-    # Get or create a patient visit
     visit = None
     if appointment_in.appointment_type == "walk_in":
         visit_number = f"V{int(datetime.now(timezone.utc).timestamp())}"
@@ -43,7 +40,6 @@ def create_appointment(db: Session, hospital_id: str, appointment_in: Appointmen
         db.add(visit)
         db.flush()
 
-    # Generate token number for the day
     today = appointment_in.appointment_date
     last_token = (
         db.query(Appointment)
@@ -78,7 +74,6 @@ def create_appointment(db: Session, hospital_id: str, appointment_in: Appointmen
 
 
 def get_appointment(db: Session, appointment_id: str, hospital_id: str) -> Appointment | None:
-    """Get an appointment by ID, scoped to hospital."""
     return db.query(Appointment).filter(
         Appointment.id == appointment_id,
         Appointment.hospital_id == hospital_id,
@@ -95,7 +90,6 @@ def get_appointments(
     status: str | None = None,
     appointment_date: str | None = None,
 ):
-    """List appointments with filtering and pagination."""
     query = db.query(Appointment).filter(
         Appointment.hospital_id == hospital_id,
         Appointment.deleted_at.is_(None),
@@ -113,7 +107,6 @@ def get_appointments(
 
 
 def update_appointment(db: Session, appointment_id: str, hospital_id: str, appointment_in: AppointmentUpdate) -> Appointment | None:
-    """Update appointment status or details."""
     appointment = get_appointment(db, appointment_id, hospital_id)
     if not appointment:
         return None
@@ -127,7 +120,6 @@ def update_appointment(db: Session, appointment_id: str, hospital_id: str, appoi
 
 
 def soft_delete_appointment(db: Session, appointment_id: str, hospital_id: str) -> bool:
-    """Soft delete an appointment."""
     from datetime import datetime, timezone
     appointment = get_appointment(db, appointment_id, hospital_id)
     if not appointment:

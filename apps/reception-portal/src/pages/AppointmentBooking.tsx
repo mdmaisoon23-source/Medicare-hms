@@ -33,18 +33,15 @@ export default function AppointmentBooking() {
         <h1 className="text-2xl font-bold text-gray-900">Book Appointment</h1>
         <p className="text-gray-600">Schedule a patient appointment with a doctor</p>
       </div>
-
       {tokenNumber && (
         <Card className="border-green-200 bg-green-50">
           <h3 className="text-green-800 font-medium">Token Number: #{tokenNumber}</h3>
           <p className="text-green-600 text-sm">{message}</p>
         </Card>
       )}
-
       {message && !tokenNumber && (
         <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{message}</div>
       )}
-
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input label="Patient ID" value={form.patient_id} onChange={(e) => setForm({...form, patient_id: e.target.value})} required />

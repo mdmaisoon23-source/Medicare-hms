@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card } from "@medi-care/ui";
+import { api } from "@/services/api";
 
 export default function Doctors() {
   const [doctors, setDoctors] = useState<any[]>([]);
@@ -8,11 +9,8 @@ export default function Doctors() {
 
   const loadDoctors = async () => {
     try {
-      const res = await fetch("http://localhost:8000/api/v1/users/?role=doctor");
-      if (res.ok) {
-        const data = await res.json();
-        setDoctors(data.users || []);
-      }
+      const res = await api.get<any>("/users/?role=doctor");
+      setDoctors(res.users || []);
     } catch (err: any) {
       setMessage(err.message || "Failed to load doctors");
     } finally {
@@ -20,9 +18,7 @@ export default function Doctors() {
     }
   };
 
-  useEffect(() => {
-    loadDoctors();
-  }, []);
+  useEffect(() => { loadDoctors(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -30,11 +26,7 @@ export default function Doctors() {
         <h1 className="text-2xl font-bold text-gray-900">Doctors</h1>
         <p className="text-gray-600">Manage doctors and departments</p>
       </div>
-
-      {message && (
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>
-      )}
-
+      {message && <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         {loading ? (
           <div className="p-4">Loading...</div>

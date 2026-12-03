@@ -1,6 +1,4 @@
 // Shared API client for MediCare HMS
-// Provides a fetch wrapper with automatic auth header injection
-
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
 
 export class ApiClient {
@@ -34,7 +32,6 @@ export class ApiClient {
     });
 
     if (response.status === 401) {
-      // Token expired or invalid
       if (typeof window !== "undefined") {
         localStorage.removeItem("medicare_token");
         localStorage.removeItem("medicare_user");

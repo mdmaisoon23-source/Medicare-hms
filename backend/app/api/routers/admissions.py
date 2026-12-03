@@ -24,7 +24,6 @@ def get_db():
         db.close()
 
 
-# Wards
 @router.post("/wards", response_model=dict)
 def create_ward_endpoint(ward_in: WardCreate, db: Session = Depends(get_db)):
     hospital = db.query(Hospital).filter(Hospital.is_active == True).first()
@@ -43,7 +42,6 @@ def list_wards(db: Session = Depends(get_db)):
     return {"wards": wards}
 
 
-# Beds
 @router.post("/beds", response_model=dict)
 def create_bed_endpoint(bed_in: BedCreate, db: Session = Depends(get_db)):
     hospital = db.query(Hospital).filter(Hospital.is_active == True).first()
@@ -71,7 +69,6 @@ def bed_board(db: Session = Depends(get_db)):
     return {"board": board}
 
 
-# Admissions
 @router.post("/", response_model=dict)
 def admit_patient_endpoint(admission_in: AdmissionCreate, db: Session = Depends(get_db)):
     hospital = db.query(Hospital).filter(Hospital.is_active == True).first()

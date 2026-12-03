@@ -1,6 +1,3 @@
-# Security utilities — placeholder skeleton. Feature logic not yet built.
-# Per AGENTS.md: Passwords are hashed. Never hardcode secrets.
-import os
 from passlib.context import CryptContext
 from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone

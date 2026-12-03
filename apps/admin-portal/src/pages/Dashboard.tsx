@@ -7,7 +7,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Load dashboard stats from API
     setTimeout(() => setLoading(false), 500);
   }, []);
 
@@ -41,9 +40,9 @@ export default function Dashboard() {
         <Card>
           <h3 className="text-sm font-medium text-gray-500 mb-4">Quick Actions</h3>
           <div className="space-y-2">
-            <button className="w-full px-4 py-2 text-left bg-indigo-50 text-indigo-700 rounded border border-indigo-100 hover:bg-indigo-100">Register Patient</button>
-            <button className="w-full px-4 py-2 text-left bg-white text-gray-700 rounded border border-gray-200 hover:bg-gray-50">Book Appointment</button>
-            <button className="w-full px-4 py-2 text-left bg-white text-gray-700 rounded border border-gray-200 hover:bg-gray-50">View Token Queue</button>
+            <button className="w-full px-4 py-2 text-left bg-indigo-50 text-indigo-700 rounded border border-indigo-100 hover:bg-indigo-100">Quick Action 1</button>
+            <button className="w-full px-4 py-2 text-left bg-white text-gray-700 rounded border border-gray-200 hover:bg-gray-50">Quick Action 2</button>
+            <button className="w-full px-4 py-2 text-left bg-white text-gray-700 rounded border border-gray-200 hover:bg-gray-50">Quick Action 3</button>
           </div>
         </Card>
         <Card>

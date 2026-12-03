@@ -6,3 +6,5 @@ export { Loading } from "./components/Loading";
 export { EmptyState } from "./components/EmptyState";
 export { ErrorAlert } from "./components/ErrorAlert";
 export { SkeletonLoader } from "./components/SkeletonLoader";
+export { Table, TableHeader, TableRow, TableCell, TableHead } from "./components/Table";
+export { Modal } from "./components/Modal";

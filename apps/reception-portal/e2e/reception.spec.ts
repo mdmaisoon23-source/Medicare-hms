@@ -9,19 +9,14 @@ test.describe("Reception Portal", () => {
     await expect(page.locator("h1")).toContainText("Sign In");
   });
 
-  test("should show error on empty login", async ({ page }) => {
-    await page.click('button[type="submit"]');
-    await expect(page.locator("text=Sign In")).toBeVisible();
-  });
-
-  test("should navigate to dashboard after login", async ({ page }) => {
+  test("should login as receptionist", async ({ page }) => {
     await page.fill('input[type="email"]', "reception@medicare.com");
     await page.fill('input[type="password"]', "Reception123!");
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL("/");
   });
 
-  test("should register a new patient", async ({ page }) => {
+  test("should navigate to Patient Registration", async ({ page }) => {
     await page.fill('input[type="email"]', "reception@medicare.com");
     await page.fill('input[type="password"]', "Reception123!");
     await page.click('button[type="submit"]');

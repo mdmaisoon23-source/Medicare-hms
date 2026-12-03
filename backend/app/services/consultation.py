@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 
 
 def create_consultation(db: Session, hospital_id: str, consultation_in: ConsultationCreate) -> Consultation:
-    """Create a new consultation (EMR entry)."""
     patient = db.query(Patient).filter(
         Patient.id == consultation_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -46,7 +45,6 @@ def create_consultation(db: Session, hospital_id: str, consultation_in: Consulta
 
 
 def get_consultation(db: Session, consultation_id: str, hospital_id: str) -> Consultation | None:
-    """Get a consultation by ID, scoped to hospital."""
     return db.query(Consultation).filter(
         Consultation.id == consultation_id,
         Consultation.hospital_id == hospital_id,
@@ -62,7 +60,6 @@ def get_consultations(
     patient_id: str | None = None,
     doctor_id: str | None = None,
 ):
-    """List consultations with filtering and pagination."""
     query = db.query(Consultation).filter(
         Consultation.hospital_id == hospital_id,
         Consultation.deleted_at.is_(None),
@@ -78,7 +75,6 @@ def get_consultations(
 
 
 def update_consultation(db: Session, consultation_id: str, hospital_id: str, consultation_in: ConsultationUpdate) -> Consultation | None:
-    """Update consultation details."""
     consultation = get_consultation(db, consultation_id, hospital_id)
     if not consultation:
         return None

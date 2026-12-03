@@ -60,7 +60,7 @@ class DispensingCreate(BaseModel):
     patient_id: str
     prescription_id: Optional[str] = None
     pharmacist_id: str
-    items: list[dict]  # [{medicine_batch_id, quantity, rate}]
+    items: list[dict]
 
 
 class DispensingOut(BaseModel):

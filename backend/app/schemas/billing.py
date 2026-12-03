@@ -7,7 +7,7 @@ class BillCreate(BaseModel):
     patient_id: str
     appointment_id: Optional[str] = None
     bill_type: str
-    items: list[dict]  # [{item_type, item_id, description, quantity, rate}]
+    items: list[dict]
     tax_amount: float = 0.0
     discount_amount: float = 0.0
     payment_mode: Optional[str] = None

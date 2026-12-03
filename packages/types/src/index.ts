@@ -1,12 +1,12 @@
 // Shared TypeScript types for MediCare HMS
 
-export type UserRole = 
-  | "admin" 
-  | "receptionist" 
-  | "doctor" 
-  | "nurse" 
-  | "pharmacist" 
-  | "lab_technician" 
+export type UserRole =
+  | "admin"
+  | "receptionist"
+  | "doctor"
+  | "nurse"
+  | "pharmacist"
+  | "lab_technician"
   | "patient";
 
 export interface User {

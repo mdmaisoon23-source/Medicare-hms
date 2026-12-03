@@ -8,7 +8,7 @@ from app.models.hospital import Hospital
 from app.models.user import User
 from app.services.auth import register_user, authenticate_user, create_token_for_user, get_user_out
 from app.schemas.auth import UserRegister
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, verify_password
 
 SQLALCHEMY_DATABASE_URL = "postgresql+psycopg2://medicare:medicare@localhost:5432/medicare_hms_test"
 
@@ -75,6 +75,5 @@ def test_register_duplicate_email(db):
 def test_password_hashing():
     hashed = get_password_hash("SecurePass123!")
     assert hashed != "SecurePass123!"
-    from app.core.security import verify_password
     assert verify_password("SecurePass123!", hashed) is True
     assert verify_password("WrongPassword", hashed) is False

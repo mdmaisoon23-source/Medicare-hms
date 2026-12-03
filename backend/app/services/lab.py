@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 
 
 def create_lab_test(db: Session, hospital_id: str, test_in: LabTestCreate) -> LabTest:
-    """Create a new lab test in the catalog."""
     lab_test = LabTest(
         id=str(uuid.uuid4()),
         hospital_id=hospital_id,
@@ -28,7 +27,6 @@ def create_lab_test(db: Session, hospital_id: str, test_in: LabTestCreate) -> La
 
 
 def get_lab_tests(db: Session, hospital_id: str, skip: int = 0, limit: int = 50):
-    """List lab tests with pagination."""
     query = db.query(LabTest).filter(
         LabTest.hospital_id == hospital_id,
         LabTest.deleted_at.is_(None),
@@ -39,7 +37,6 @@ def get_lab_tests(db: Session, hospital_id: str, skip: int = 0, limit: int = 50)
 
 
 def create_lab_order(db: Session, hospital_id: str, order_in: LabOrderCreate) -> LabOrder:
-    """Create a new lab order."""
     patient = db.query(Patient).filter(
         Patient.id == order_in.patient_id,
         Patient.hospital_id == hospital_id,
@@ -71,7 +68,6 @@ def get_lab_orders(
     limit: int = 50,
     status: str | None = None,
 ):
-    """List lab orders with filtering and pagination."""
     query = db.query(LabOrder).filter(
         LabOrder.hospital_id == hospital_id,
         LabOrder.deleted_at.is_(None),
@@ -85,7 +81,6 @@ def get_lab_orders(
 
 
 def enter_lab_result(db: Session, order_id: str, hospital_id: str, result_in: LabResultEntry) -> LabOrder:
-    """Enter lab test results."""
     order = db.query(LabOrder).filter(
         LabOrder.id == order_id,
         LabOrder.hospital_id == hospital_id,

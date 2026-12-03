@@ -9,14 +9,14 @@ test.describe("Lab Portal", () => {
     await expect(page.locator("h1")).toContainText("Sign In");
   });
 
-  test("should login as lab technician", async ({ page }) => {
+  test("should login as lab_technician", async ({ page }) => {
     await page.fill('input[type="email"]', "lab@medicare.com");
     await page.fill('input[type="password"]', "Lab123!");
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL("/");
   });
 
-  test("should access test catalog", async ({ page }) => {
+  test("should navigate to Test Catalog", async ({ page }) => {
     await page.fill('input[type="email"]', "lab@medicare.com");
     await page.fill('input[type="password"]', "Lab123!");
     await page.click('button[type="submit"]');

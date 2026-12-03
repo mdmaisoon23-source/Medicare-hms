@@ -1,10 +1,17 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/layout/Layout";
+import Login from "@/pages/Login";
+import Dashboard from "@/pages/Dashboard";
+import PatientRegistration from "@/pages/PatientRegistration";
+import PatientList from "@/pages/PatientList";
+import AppointmentBooking from "@/pages/AppointmentBooking";
+import AppointmentList from "@/pages/AppointmentList";
+import LiveTokenQueue from "@/pages/LiveTokenQueue";
+import BillingDesk from "@/pages/BillingDesk";
 
 function App() {
   const { isAuthenticated } = useAuth();
-
   return (
     <Router>
       {isAuthenticated ? (
@@ -19,6 +26,7 @@ function App() {
             <Route path="billing" element={<BillingDesk />} />
           </Route>
           <Route path="login" element={<Login />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       ) : (
         <Routes>
@@ -29,15 +37,4 @@ function App() {
     </Router>
   );
 }
-
-// Placeholder components - will be replaced with full implementations
-function Dashboard() { return <div className="p-6"><h1 className="text-2xl font-bold">Dashboard</h1><p>Reception dashboard - today's appointments, walk-in counter, live token queue</p></div>; }
-function PatientRegistration() { return <div className="p-6"><h1 className="text-2xl font-bold">Patient Registration</h1><p>Register new patient and generate UHID</p></div>; }
-function PatientList() { return <div className="p-6"><h1 className="text-2xl font-bold">Patient List</h1><p>View all registered patients</p></div>; }
-function AppointmentBooking() { return <div className="p-6"><h1 className="text-2xl font-bold">Appointment Booking</h1><p>Book appointments with doctors</p></div>; }
-function AppointmentList() { return <div className="p-6"><h1 className="text-2xl font-bold">Appointment List</h1><p>View and manage appointments</p></div>; }
-function LiveTokenQueue() { return <div className="p-6"><h1 className="text-2xl font-bold">Live Token Queue</h1><p>View current token and next patient</p></div>; }
-function BillingDesk() { return <div className="p-6"><h1 className="text-2xl font-bold">Billing Desk</h1><p>Create bills and collect payments</p></div>; }
-function Login() { return <div className="p-6"><h1 className="text-2xl font-bold">Login</h1><p>Sign in to reception portal</p></div>; }
-
 export default App;

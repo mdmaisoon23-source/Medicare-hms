@@ -20,9 +20,7 @@ export default function AuditLog() {
     }
   };
 
-  useEffect(() => {
-    loadLogs();
-  }, []);
+  useEffect(() => { loadLogs(); }, []);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -30,11 +28,9 @@ export default function AuditLog() {
         <h1 className="text-2xl font-bold text-gray-900">Audit Log</h1>
         <p className="text-gray-600">View audit trail of patient record access</p>
       </div>
-
       {message && (
         <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>
       )}
-
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         {loading ? (
           <div className="p-4">Loading...</div>
