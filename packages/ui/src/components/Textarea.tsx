@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Label } from "./Label";
 
-interface TextareaProps
+export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;

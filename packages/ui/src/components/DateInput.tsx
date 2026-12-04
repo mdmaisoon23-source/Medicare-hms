@@ -2,7 +2,7 @@ import * as React from "react";
 import { Calendar } from "lucide-react";
 import { Label } from "./Label";
 
-interface DateInputProps
+export interface DateInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;

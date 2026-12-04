@@ -1,4 +1,4 @@
-interface SkeletonLoaderProps {
+export interface SkeletonLoaderProps {
   height?: number;
   width?: number | string;
   className?: string;
@@ -23,9 +23,9 @@ export function SkeletonLoader({
   );
 }
 
-type SkeletonVariant = "text" | "card" | "row" | "avatar" | "chart";
+export type SkeletonVariant = "text" | "card" | "row" | "avatar" | "chart";
 
-interface SkeletonProps {
+export interface SkeletonProps {
   variant?: SkeletonVariant;
   count?: number;
   lines?: number;

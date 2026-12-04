@@ -1,7 +1,7 @@
 import * as React from "react";
 import { User } from "lucide-react";
 
-interface AvatarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+export interface AvatarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   name?: string;
   src?: string;
   image?: string;

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
   header?: React.ReactNode;
   footer?: React.ReactNode;

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-interface CheckboxProps
+export interface CheckboxProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> {
   label?: React.ReactNode;
   error?: string;

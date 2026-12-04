@@ -1,6 +1,6 @@
 import * as React from "react";
 
-type BadgeVariant =
+export type BadgeVariant =
   | "default"
   | "neutral"
   | "primary"
@@ -11,7 +11,7 @@ type BadgeVariant =
   | "danger"
   | "info";
 
-interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
   size?: "sm" | "md";
 }
@@ -72,7 +72,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 
 Badge.displayName = "Badge";
 
-interface StatusBadgeProps extends Omit<BadgeProps, "variant"> {
+export interface StatusBadgeProps extends Omit<BadgeProps, "variant"> {
   status: string;
 }
 

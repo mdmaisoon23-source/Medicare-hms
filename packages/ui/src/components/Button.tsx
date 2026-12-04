@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 
-type ButtonVariant =
+export type ButtonVariant =
   | "default"
   | "primary"
   | "destructive"
@@ -11,9 +11,9 @@ type ButtonVariant =
   | "success"
   | "quiet";
 
-type ButtonSize = "default" | "sm" | "md" | "lg";
+export type ButtonSize = "default" | "sm" | "md" | "lg";
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;

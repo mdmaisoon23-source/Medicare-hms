@@ -2,7 +2,7 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 import { Label } from "./Label";
 
-interface TimeInputProps
+export interface TimeInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
