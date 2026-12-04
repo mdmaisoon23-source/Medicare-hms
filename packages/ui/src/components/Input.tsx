@@ -1,25 +1,50 @@
 import * as React from "react";
+import { Label } from "./Label";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  hint?: string;
 }
 
-export function Input({ className, label, error, ...props }: InputProps) {
-  return (
-    <div className="mb-4">
-      {label && <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>}
-      <input
-        className={[
-          "flex h-10 w-full rounded-md border bg-white px-3 py-2 text-sm ring-offset-background",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          error ? "border-red-500 focus-visible:ring-red-500" : "border-gray-300",
-          className,
-        ].filter(Boolean).join(" ")}
-        {...props}
-      />
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
-    </div>
-  );
-}
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, label, error, hint, required, id, ...props }, ref) => {
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
+
+    return (
+      <div className="mb-4">
+        {label && (
+          <Label htmlFor={inputId} required={required}>
+            {label}
+          </Label>
+        )}
+        <input
+          ref={ref}
+          id={inputId}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          className={[
+            "flex h-11 w-full rounded-[10px] border bg-white px-3.5 py-2 text-sm text-navy shadow-sm transition-colors",
+            "placeholder:text-muted/70 focus-visible:outline-none focus-visible:ring-2",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            error
+              ? "border-danger focus-visible:border-danger focus-visible:ring-danger/20"
+              : "border-border focus-visible:border-primary focus-visible:ring-primary/25",
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          {...props}
+        />
+        {error ? (
+          <p className="mt-1.5 text-xs font-medium text-danger-text">{error}</p>
+        ) : hint ? (
+          <p className="mt-1.5 text-xs text-muted">{hint}</p>
+        ) : null}
+      </div>
+    );
+  },
+);
+
+Input.displayName = "Input";

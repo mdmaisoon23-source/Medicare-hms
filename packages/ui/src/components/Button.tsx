@@ -1,55 +1,77 @@
 import * as React from "react";
+import { Loader2 } from "lucide-react";
+
+type ButtonVariant =
+  | "default"
+  | "primary"
+  | "destructive"
+  | "danger"
+  | "outline"
+  | "secondary"
+  | "success"
+  | "quiet";
+
+type ButtonSize = "default" | "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "destructive" | "outline" | "secondary" | "success";
-  size?: "default" | "sm" | "lg";
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   isLoading?: boolean;
 }
 
-export function Button({
-  className,
-  variant = "default",
-  size = "default",
-  isLoading = false,
-  disabled,
-  ...props
-}: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+const variantStyles: Record<ButtonVariant, string> = {
+  default: "bg-primary-dark text-white hover:bg-primary shadow-soft",
+  primary: "bg-primary-dark text-white hover:bg-primary shadow-soft",
+  destructive: "bg-danger text-white hover:bg-danger-text shadow-soft",
+  danger: "bg-danger text-white hover:bg-danger-text shadow-soft",
+  outline: "border border-border bg-white text-navy hover:bg-page",
+  secondary: "border border-border bg-white text-navy hover:bg-page",
+  success: "bg-success text-white hover:bg-success-text shadow-soft",
+  quiet: "bg-primary-soft text-primary-dark hover:bg-primary/15",
+};
 
-  const variants = {
-    default: "bg-indigo-600 text-white hover:bg-indigo-700",
-    destructive: "bg-red-600 text-white hover:bg-red-700",
-    outline: "border border-gray-300 bg-white hover:bg-gray-50",
-    secondary: "bg-gray-200 text-gray-900 hover:bg-gray-300",
-    success: "bg-green-600 text-white hover:bg-green-700",
-  };
+const sizeStyles: Record<ButtonSize, string> = {
+  default: "h-10 px-4 text-sm",
+  sm: "h-9 px-3 text-xs",
+  md: "h-10 px-4 text-sm",
+  lg: "h-11 px-6 text-base",
+};
 
-  const sizes = {
-    default: "h-10 px-4 py-2",
-    sm: "h-8 rounded-md px-3 text-xs",
-    lg: "h-11 rounded-md px-8",
-  };
-
-  return (
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      className,
+      variant = "default",
+      size = "default",
+      isLoading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => (
     <button
+      ref={ref}
       className={[
-        baseStyles,
-        variants[variant],
-        sizes[size],
-        isLoading ? "opacity-70 cursor-not-allowed" : "",
+        "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+        "disabled:pointer-events-none disabled:opacity-50",
+        variantStyles[variant],
+        sizeStyles[size],
         className,
-      ].filter(Boolean).join(" ")}
+      ]
+        .filter(Boolean)
+        .join(" ")}
       disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       {...props}
     >
-      {isLoading ? (
-        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-      ) : (
-        props.children
+      {isLoading && (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       )}
+      {children}
     </button>
-  );
-}
+  ),
+);
+
+Button.displayName = "Button";
