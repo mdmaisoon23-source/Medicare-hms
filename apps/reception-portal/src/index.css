@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --accent: #0EA5E9;
+  --accent-dark: #0369A1;
+  --accent-soft: #E0F2FE;
+}
+
+@layer base {
+  html { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { @apply bg-page text-slate antialiased; }
+}
