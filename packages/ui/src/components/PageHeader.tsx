@@ -1,6 +1,6 @@
 import * as React from "react";
 
-interface PageHeaderProps {
+export interface PageHeaderProps {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;

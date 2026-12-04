@@ -2,7 +2,7 @@ import * as React from "react";
 import { Upload } from "lucide-react";
 import { Label } from "./Label";
 
-interface FileUploadProps {
+export interface FileUploadProps {
   label?: string;
   hint?: string;
   accept?: string;

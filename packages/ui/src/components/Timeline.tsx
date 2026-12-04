@@ -9,7 +9,7 @@ export type TimelineItem = {
   status?: "done" | "current" | "pending";
 };
 
-interface TimelineProps {
+export interface TimelineProps {
   items: TimelineItem[];
   className?: string;
 }

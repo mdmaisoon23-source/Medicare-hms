@@ -6,7 +6,7 @@ export interface BreadcrumbItem {
   to?: string;
 }
 
-interface BreadcrumbProps {
+export interface BreadcrumbProps {
   items: BreadcrumbItem[];
   className?: string;
 }
