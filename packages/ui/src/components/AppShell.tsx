@@ -38,7 +38,10 @@ export interface AppShellProps {
 
 function renderNavIcon(icon: NavItem["icon"]) {
   if (!icon) return null;
-  if (typeof icon === "function") {
+  const isComponent =
+    typeof icon === "function" ||
+    (typeof icon === "object" && icon !== null && !React.isValidElement(icon) && "$$typeof" in (icon as object));
+  if (isComponent) {
     const Icon = icon as React.ComponentType<{ className?: string }>;
     return <Icon className="h-5 w-5" aria-hidden="true" />;
   }
