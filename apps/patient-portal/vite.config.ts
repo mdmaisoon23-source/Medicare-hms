@@ -5,7 +5,12 @@ import path from "path";
 export default defineConfig({
   plugins: [react()],
   resolve: {
+    dedupe: ["react", "react-dom", "react-router-dom", "lucide-react"],
     alias: {
+      "react-router-dom": path.resolve(__dirname, "./node_modules/react-router-dom"),
+      "lucide-react": path.resolve(__dirname, "./node_modules/lucide-react"),
+      react: path.resolve(__dirname, "./node_modules/react"),
+      "react-dom": path.resolve(__dirname, "./node_modules/react-dom"),
       "@": path.resolve(__dirname, "./src"),
       "@medi-care/ui": path.resolve(__dirname, "../../packages/ui/src"),
       "@medi-care/api-client": path.resolve(__dirname, "../../packages/api-client/src"),

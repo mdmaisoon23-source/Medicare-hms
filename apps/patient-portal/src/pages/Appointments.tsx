@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Card } from "@medi-care/ui";
+import { Button, Card } from "@medi-care/ui";
 import { Badge } from "@medi-care/ui";
 
 export default function Appointments() {
