@@ -1,8 +1,21 @@
 import { useState, useEffect } from "react";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { Table, TableHead, TableRow, TableCell } from "@medi-care/ui";
+import {
+  Button,
+  Input,
+  Select,
+  Card,
+  Table,
+  TableHeader,
+  TableHead,
+  TableRow,
+  TableCell,
+  Pagination,
+  Skeleton,
+  ErrorAlert,
+  EmptyState,
+  PageHeader,
+} from "@medi-care/ui";
+import { Plus, Building2 } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function Departments() {
@@ -40,53 +53,154 @@ export default function Departments() {
 
   return (
     <div className="space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Departments</h1>
-        <p className="text-gray-600">Manage hospital departments</p>
+      <PageHeader
+        title="Departments"
+        subtitle="Organise clinical teams and department leadership."
+        actions={
+          <Button variant="primary">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add department
+          </Button>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="rounded-[10px] border border-border bg-white px-4 py-2 text-sm font-semibold text-navy shadow-soft"
+        >
+          Departments
+        </button>
+        <button
+          type="button"
+          className="rounded-[10px] px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-navy"
+        >
+          Staff directory
+        </button>
+        <button
+          type="button"
+          className="rounded-[10px] px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-navy"
+        >
+          Roles &amp; permissions
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="w-full sm:w-64">
+          <Input placeholder="Search department" />
+        </div>
+        <div className="w-full sm:w-48">
+          <Select defaultValue="">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </Select>
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
+        <ErrorAlert
+          message={error}
+          title="Unable to load departments"
+          onRetry={loadDepartments}
+        />
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <form onSubmit={addDepartment} className="flex gap-2 mb-6">
-          <Input
-            value={newDept}
-            onChange={(e) => setNewDept(e.target.value)}
-            placeholder="New department name"
-            required
+      <Card
+        header={
+          <h2 className="text-lg font-semibold text-navy">Hospital departments</h2>
+        }
+        footer={
+          <Pagination
+            page={1}
+            totalPages={1}
+            totalItems={departments.length}
+            pageSize={6}
+            onPageChange={() => {}}
           />
-          <Button type="submit" variant="default">Add Department</Button>
+        }
+      >
+        <form
+          onSubmit={addDepartment}
+          className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end"
+        >
+          <div className="w-full sm:max-w-sm">
+            <Input
+              value={newDept}
+              onChange={(e) => setNewDept(e.target.value)}
+              placeholder="New department name"
+              required
+            />
+          </div>
+          <Button type="submit" variant="primary" className="sm:mb-4">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Add department
+          </Button>
         </form>
 
-        {departments.length === 0 ? (
-          <p className="text-gray-500">No departments found</p>
+        {loading ? (
+          <Skeleton variant="row" count={5} />
+        ) : departments.length === 0 ? (
+          <EmptyState
+            title="No departments yet"
+            description="Add a department to organise clinical teams and leadership."
+            icon={<Building2 className="h-6 w-6" aria-hidden="true" />}
+            action={
+              <Button variant="outline">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add department
+              </Button>
+            }
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Department Name</TableCell>
-                  <TableCell className="text-right">Actions</TableCell>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Department</TableHead>
+                <TableHead>Department head</TableHead>
+                <TableHead>Staff</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <tbody>
+              {departments.map((d) => (
+                <TableRow key={d.id || d.name}>
+                  <TableCell className="font-semibold text-navy">
+                    {d.name}
+                  </TableCell>
+                  <TableCell className="text-muted">-</TableCell>
+                  <TableCell className="text-muted">-</TableCell>
+                  <TableCell className="text-muted">-</TableCell>
+                  <TableCell className="text-muted">-</TableCell>
+                  <TableCell>
+                    <button
+                      type="button"
+                      className="text-sm font-semibold text-accent-dark transition-colors hover:underline"
+                    >
+                      Manage
+                    </button>
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <tbody>
-                {departments.map((d) => (
-                  <TableRow key={d.id || d.name} className="border-b border-gray-100">
-                    <TableCell className="text-gray-900">{d.name}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" onClick={() => {}}>
-                        Edit
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+              ))}
+            </tbody>
+          </Table>
         )}
-      </div>
+      </Card>
+
+      <Card
+        header={
+          <h2 className="text-lg font-semibold text-navy">
+            Keep department access up to date
+          </h2>
+        }
+      >
+        <p className="text-sm text-muted">
+          Staff access follows their assigned role. Review permissions whenever
+          a staff member moves departments.
+        </p>
+      </Card>
     </div>
   );
 }

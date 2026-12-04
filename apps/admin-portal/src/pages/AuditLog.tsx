@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Download, FileText, ShieldCheck } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import {
   PageHeader,
   Card,
