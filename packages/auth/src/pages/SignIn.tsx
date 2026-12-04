@@ -1,10 +1,7 @@
 import * as React from "react";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { LoginForm } from "../components/LoginForm";
+import { ArrowRight, Eye, EyeOff, Lock, Plus } from "lucide-react";
+import { Button, Checkbox, Input } from "@medi-care/ui";
 
 interface SignInProps {
   onLogin?: (user: { role: string; email: string; name: string }) => void;
@@ -13,6 +10,10 @@ interface SignInProps {
 export function SignIn({ onLogin }: SignInProps) {
   const [error, setError] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [remember, setRemember] = React.useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (data: { email: string; password: string }) => {
@@ -60,42 +61,221 @@ export function SignIn({ onLogin }: SignInProps) {
     }
   };
 
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleLogin({ email, password });
+  };
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
-      <Card className="w-full max-w-md">
-        <div className="flex flex-col items-center justify-center p-8">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100">
-            <svg
-              className="h-6 w-6 text-indigo-600"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.002 12.002 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-2.961M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
+    <div className="flex min-h-screen bg-white">
+      <aside
+        className="relative hidden w-[40%] min-w-[420px] flex-col overflow-hidden p-8 lg:flex xl:p-10"
+        style={{
+          backgroundImage: "linear-gradient(135deg, #12263F 0%, #0B7F7B 100%)",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 top-10 h-[28rem] w-[28rem] rounded-full border border-white/10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full border border-white/10"
+        />
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/20">
+            <Plus className="h-5 w-5 text-white" strokeWidth={3} aria-hidden="true" />
           </div>
-          <h2 className="mt-8 text-2xl font-bold text-gray-900 tracking-tight">Sign in</h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Sign in to your MediCare HMS account
+          <div>
+            <p className="text-lg font-bold leading-tight text-white">MediCare HMS</p>
+            <p className="text-[10px] font-semibold uppercase leading-tight tracking-[0.2em] text-white/60">
+              Hospital Management
+            </p>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-14 xl:mt-20">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 backdrop-blur">
+            <Plus className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+            Connected hospital care
+          </span>
+          <h1 className="mt-6 max-w-md text-4xl font-bold leading-[1.08] tracking-tight text-white xl:text-5xl">
+            One hospital. One connected team.
+          </h1>
+          <p className="mt-5 max-w-sm text-base leading-relaxed text-white/70">
+            A shared workspace for hospital teams and the people they care for.
           </p>
         </div>
-        <LoginForm
-          onSubmit={handleLogin}
-          isLoading={isLoading}
-          error={error}
-        />
-      </Card>
-      <p className="mt-8 text-sm text-gray-600 text-center">
-        Demo credentials:{" "}
-        <span className="font-medium text-indigo-600">admin@medicare.com</span>{" "}
-        /{" "}
-        <span className="font-medium text-indigo-600">password123</span>
-      </p>
+
+        <div className="relative z-10 mt-auto pt-10">
+          <div className="rounded-3xl border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-sm">
+            <svg
+              viewBox="0 0 320 120"
+              className="h-28 w-full"
+              role="img"
+              aria-label="Connected care heartbeat"
+            >
+              <defs>
+                <linearGradient id="signin-ecg-line" x1="0" x2="1">
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.15)" />
+                  <stop offset="50%" stopColor="rgba(255,255,255,0.95)" />
+                  <stop offset="100%" stopColor="rgba(255,255,255,0.15)" />
+                </linearGradient>
+              </defs>
+              <line
+                x1="0"
+                y1="60"
+                x2="320"
+                y2="60"
+                stroke="rgba(255,255,255,0.12)"
+                strokeWidth="1"
+                strokeDasharray="4 6"
+              />
+              <path
+                d="M0 60 H52 L62 60 L70 34 L80 88 L90 48 L100 60 H148 L158 60 L168 24 L178 96 L188 52 L198 60 H240"
+                fill="none"
+                stroke="url(#signin-ecg-line)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <g transform="translate(264 38)">
+                <rect
+                  width="32"
+                  height="32"
+                  rx="10"
+                  fill="rgba(255,255,255,0.12)"
+                  stroke="rgba(255,255,255,0.25)"
+                />
+                <path
+                  d="M16 9 V23 M9 16 H23"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </g>
+            </svg>
+          </div>
+          <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
+            Medicare Central / Hospital Operations
+          </p>
+        </div>
+      </aside>
+
+      <main className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
+        <div className="w-full max-w-md">
+          <div className="mb-10 flex items-center gap-3 lg:hidden">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+              <Plus className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-lg font-bold leading-tight text-navy">MediCare HMS</p>
+              <p className="text-[10px] font-semibold uppercase leading-tight tracking-[0.2em] text-muted">
+                Hospital Management
+              </p>
+            </div>
+          </div>
+
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary-dark">
+            Secure access
+          </p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-navy">
+            Sign in to MediCare
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            Use your hospital or patient account to continue.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-8">
+            <Input
+              label="Email address"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              autoComplete="email"
+            />
+
+            <div className="relative">
+              <Input
+                label="Password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                autoComplete="current-password"
+                className="pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-[48px] inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-page hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <Checkbox
+                label="Remember me"
+                className="!mb-0 shrink-0"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+              />
+              <a
+                href="#"
+                onClick={(event) => event.preventDefault()}
+                className="shrink-0 text-sm font-semibold text-primary-dark transition-colors hover:text-primary"
+              >
+                Forgot password?
+              </a>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-5 rounded-[10px] border border-danger/20 bg-danger-soft px-4 py-3 text-sm font-medium text-danger-text"
+              >
+                {error}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full"
+              isLoading={isLoading}
+            >
+              Sign in
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </form>
+
+          <div className="mt-6 flex items-start gap-3 rounded-[10px] border border-primary/15 bg-primary-soft px-4 py-3.5 text-sm text-primary-dark">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p>
+              After sign-in, you&apos;ll go to the portal assigned to your account.
+            </p>
+          </div>
+
+          <p className="mt-6 text-center text-sm text-muted">
+            Need access? Contact your hospital administrator.
+          </p>
+        </div>
+      </main>
     </div>
   );
 }
