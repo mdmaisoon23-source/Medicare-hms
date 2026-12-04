@@ -1,0 +1,62 @@
+import * as React from "react";
+import { Clock } from "lucide-react";
+import { Label } from "./Label";
+
+interface TimeInputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  error?: string;
+  hint?: string;
+}
+
+export const TimeInput = React.forwardRef<HTMLInputElement, TimeInputProps>(
+  (
+    { className, label, error, hint, required, id, type = "time", ...props },
+    ref,
+  ) => {
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
+
+    return (
+      <div className="mb-4">
+        {label && (
+          <Label htmlFor={inputId} required={required}>
+            {label}
+          </Label>
+        )}
+        <div className="relative">
+          <Clock
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
+          <input
+            ref={ref}
+            id={inputId}
+            type={type}
+            required={required}
+            aria-invalid={error ? true : undefined}
+            className={[
+              "flex h-11 w-full rounded-[10px] border bg-white pl-10 pr-3.5 py-2 text-sm text-navy shadow-sm transition-colors",
+              "focus-visible:outline-none focus-visible:ring-2",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+              error
+                ? "border-danger focus-visible:border-danger focus-visible:ring-danger/20"
+                : "border-border focus-visible:border-primary focus-visible:ring-primary/25",
+              className,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            {...props}
+          />
+        </div>
+        {error ? (
+          <p className="mt-1.5 text-xs font-medium text-danger-text">{error}</p>
+        ) : hint ? (
+          <p className="mt-1.5 text-xs text-muted">{hint}</p>
+        ) : null}
+      </div>
+    );
+  },
+);
+
+TimeInput.displayName = "TimeInput";
