@@ -1,92 +1,304 @@
-import { useState, useEffect } from "react";
-import { Button } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import { useEffect, useState } from "react";
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  ErrorAlert,
+  PageHeader,
+  Pagination,
+  Select,
+  Skeleton,
+  StatCard,
+  StatusBadge,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@medi-care/ui";
+import {
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  FlaskConical,
+  RefreshCw,
+} from "lucide-react";
+import { api } from "@/services/api";
+
+const PAGE_SIZE = 8;
+
+const STATUS_OPTIONS = ["ordered", "sample_collected", "completed"];
+
+function formatStatus(value: string) {
+  return value
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+function formatDate(value?: string) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export default function OrderList() {
   const [orders, setOrders] = useState<any[]>([]);
+  const [tests, setTests] = useState<any[]>([]);
+  const [orderTotal, setOrderTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [message, setMessage] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const loadOrders = async () => {
+    setLoading(true);
+    setLoadError("");
     try {
-      const res = await fetch("http://localhost:8000/api/v1/lab/orders/");
-      if (res.ok) {
-        const data = await res.json();
-        setOrders(data.orders || []);
+      const res = await api.get<any>("/lab/orders/");
+      const list = Array.isArray(res) ? res : res?.orders ?? [];
+      setOrders(list);
+      setOrderTotal(typeof res?.total === "number" ? res.total : list.length);
+
+      try {
+        const testsRes = await api.get<any>("/lab/tests/");
+        setTests(Array.isArray(testsRes) ? testsRes : testsRes?.tests ?? []);
+      } catch {
+        setTests([]);
       }
     } catch (err: any) {
-      setMessage(err.message || "Failed to load orders");
+      setLoadError(err.message || "Failed to load orders");
     } finally {
       setLoading(false);
     }
   };
 
   const updateStatus = async (id: string, status: string) => {
+    setUpdatingId(id);
+    setActionError("");
+    setMessage("");
     try {
-      const res = await fetch(`http://localhost:8000/api/v1/lab/orders/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-      if (res.ok) {
-        setMessage(`Order status updated to ${status}`);
-        loadOrders();
-      }
+      await api.patch<any>(`/lab/orders/${id}`, { status });
+      setMessage(`Order status updated to ${formatStatus(status)}`);
+      await loadOrders();
     } catch (err: any) {
-      setMessage(err.message || "Update failed");
+      setActionError(err.message || "Update failed");
+    } finally {
+      setUpdatingId(null);
     }
   };
 
-  useEffect(() => { loadOrders(); }, []);
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const filteredOrders =
+    statusFilter === "all"
+      ? orders
+      : orders.filter((order) => order.status === statusFilter);
+
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedOrders = filteredOrders.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  const testName = (testId: string) => {
+    const match = tests.find((test) => test.id === testId);
+    return match?.name || testId || "—";
+  };
+
+  const total = orderTotal || orders.length;
+  const pending = orders.filter((order) => order.status !== "completed").length;
+  const completed = orders.filter(
+    (order) => order.status === "completed",
+  ).length;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900">Lab Orders</h1>
-        <p className="text-gray-600">View and manage lab orders</p>
-      </div>
-      {message && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Lab orders"
+        subtitle="View and manage laboratory orders."
+        actions={
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={loadOrders}
+            isLoading={loading}
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Refresh
+          </Button>
+        }
+      />
+
+      {actionError && (
+        <Alert
+          variant="error"
+          title="Update failed"
+          description={actionError}
+          onDismiss={() => setActionError("")}
+        />
       )}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
+      {message && (
+        <Alert
+          variant="success"
+          description={message}
+          onDismiss={() => setMessage("")}
+        />
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} variant="card" />
+          ))}
+        </div>
+      ) : (
+        !loadError && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <StatCard
+              title="Total orders"
+              value={total}
+              icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />}
+            />
+            <StatCard
+              title="Pending"
+              value={pending}
+              icon={<Clock3 className="h-5 w-5" aria-hidden="true" />}
+            />
+            <StatCard
+              title="Completed"
+              value={completed}
+              icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+            />
+          </div>
+        )
+      )}
+
+      <div className="sm:w-60">
+        <Select
+          label="Filter by status"
+          value={statusFilter}
+          onChange={(event) => {
+            setStatusFilter(event.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="all">All statuses</option>
+          {STATUS_OPTIONS.map((status) => (
+            <option key={status} value={status}>
+              {formatStatus(status)}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <Card
+        className="overflow-hidden"
+        header={
+          <div>
+            <h2 className="text-lg font-semibold text-navy">Order list</h2>
+            <p className="mt-0.5 text-sm text-muted">
+              Laboratory orders with their test and collection status.
+            </p>
+          </div>
+        }
+        footer={
+          !loading && !loadError && filteredOrders.length > 0 ? (
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              totalItems={filteredOrders.length}
+              pageSize={PAGE_SIZE}
+            />
+          ) : undefined
+        }
+      >
         {loading ? (
-          <div className="p-4">Loading...</div>
-        ) : orders.length === 0 ? (
-          <p className="text-gray-500">No lab orders</p>
+          <Skeleton variant="row" count={5} />
+        ) : loadError ? (
+          <ErrorAlert
+            title="Unable to load lab orders"
+            message={loadError}
+            onRetry={loadOrders}
+            onDismiss={() => setLoadError("")}
+          />
+        ) : filteredOrders.length === 0 ? (
+          <EmptyState
+            title={orders.length === 0 ? "No lab orders yet" : "No matching orders"}
+            description={
+              orders.length === 0
+                ? "Laboratory orders will appear here once they are created."
+                : "Try adjusting the status filter to see other orders."
+            }
+            icon={<FlaskConical className="h-6 w-6" aria-hidden="true" />}
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Patient ID</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Test ID</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Ordered By</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Date</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Status</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Action</th>
-                </tr>
-              </thead>
+          <div className="-mx-5 -my-5 sm:-mx-6 sm:-my-6">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Patient</TableHead>
+                  <TableHead>Test</TableHead>
+                  <TableHead>Ordered by</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
               <tbody>
-                {orders.map((o: any) => (
-                  <tr key={o.id} className="border-b border-gray-100">
-                    <td className="py-3 px-4 text-gray-900">{o.patient_id}</td>
-                    <td className="py-3 px-4 text-gray-900">{o.test_id}</td>
-                    <td className="py-3 px-4 text-gray-900">{o.ordered_by}</td>
-                    <td className="py-3 px-4 text-gray-900">{o.order_date}</td>
-                    <td className="py-3 px-4"><Badge variant={o.status === "completed" ? "success" : "info"}>{o.status}</Badge></td>
-                    <td className="py-3 px-4">
-                      {o.status === "ordered" && (
-                        <Button onClick={() => updateStatus(o.id, "sample_collected")} variant="success" size="sm">Collect Sample</Button>
+                {pagedOrders.map((order: any) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-medium text-navy">
+                      {order.patient_id || "—"}
+                    </TableCell>
+                    <TableCell>{testName(order.test_id)}</TableCell>
+                    <TableCell>{order.ordered_by || "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(order.order_date)}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={order.status || "ordered"} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {order.status === "ordered" ? (
+                        <Button
+                          type="button"
+                          onClick={() =>
+                            updateStatus(order.id, "sample_collected")
+                          }
+                          variant="success"
+                          size="sm"
+                          isLoading={updatingId === order.id}
+                        >
+                          <FlaskConical
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          Collect sample
+                        </Button>
+                      ) : (
+                        "—"
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

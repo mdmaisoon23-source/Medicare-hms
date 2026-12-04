@@ -1,11 +1,25 @@
 import { useState } from "react";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  Input,
+  PageHeader,
+  Textarea,
+} from "@medi-care/ui";
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Save,
+  ShieldCheck,
+} from "lucide-react";
+import { api } from "@/services/api";
 
 export default function ResultEntry() {
   const [form, setForm] = useState({
-    order_id: "", result_value: "", verified_by: ""
+    order_id: "",
+    result_value: "",
+    verified_by: "",
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -17,22 +31,13 @@ export default function ResultEntry() {
     setError("");
     setMessage("");
     try {
-      const response = await fetch(
-        `http://localhost:8000/api/v1/lab/orders/${form.order_id}/result`,
+      const result = await api.patch<any>(
+        `/lab/orders/${form.order_id}/result`,
         {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            result_value: form.result_value,
-            verified_by: form.verified_by,
-          }),
-        }
+          result_value: form.result_value,
+          verified_by: form.verified_by,
+        },
       );
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: "Unknown error" }));
-        throw new Error(errorData.detail || "Failed to enter result");
-      }
-      const result = await response.json();
       setMessage(`Result entered! Status: ${result.status}`);
       setForm({ order_id: "", result_value: "", verified_by: "" });
     } catch (err: any) {
@@ -43,23 +48,140 @@ export default function ResultEntry() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900">Result Entry</h1>
-        <p className="text-gray-600">Enter and verify lab results</p>
+    <div className="space-y-6">
+      <PageHeader
+        title="Result entry"
+        subtitle="Enter and verify laboratory results."
+      />
+
+      {error && (
+        <Alert
+          variant="error"
+          title="Unable to submit result"
+          description={error}
+          onDismiss={() => setError("")}
+        />
+      )}
+      {message && (
+        <Alert
+          variant="success"
+          title="Result submitted"
+          description={message}
+          onDismiss={() => setMessage("")}
+        />
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card
+          className="lg:col-span-2"
+          header={
+            <div>
+              <h2 className="text-lg font-semibold text-navy">
+                Result details
+              </h2>
+              <p className="mt-0.5 text-sm text-muted">
+                Record the verified result against a laboratory order.
+              </p>
+            </div>
+          }
+        >
+          <form onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+              <Input
+                label="Lab order ID"
+                value={form.order_id}
+                onChange={(e) =>
+                  setForm({ ...form, order_id: e.target.value })
+                }
+                required
+              />
+              <Input
+                label="Verified by (lab tech ID)"
+                value={form.verified_by}
+                onChange={(e) =>
+                  setForm({ ...form, verified_by: e.target.value })
+                }
+                required
+              />
+            </div>
+            <Textarea
+              label="Result value"
+              value={form.result_value}
+              onChange={(e) =>
+                setForm({ ...form, result_value: e.target.value })
+              }
+              required
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full sm:w-auto"
+              isLoading={loading}
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              Enter result
+            </Button>
+          </form>
+        </Card>
+
+        <Card
+          header={
+            <div>
+              <h2 className="text-lg font-semibold text-navy">
+                Submission guidance
+              </h2>
+              <p className="mt-0.5 text-sm text-muted">
+                What happens when you submit
+              </p>
+            </div>
+          }
+        >
+          <ol className="space-y-5">
+            <li className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-dark">
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-navy">
+                  Enter the result
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Add the result value for the lab order and the ID of the
+                  verifying lab technician.
+                </p>
+              </div>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-dark">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-navy">
+                  Verified automatically
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  The verified technician is recorded against the result when
+                  it is submitted.
+                </p>
+              </div>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-dark">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-navy">
+                  Order marked completed
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Submitting marks the laboratory order as completed. The form
+                  resets so you can enter the next result.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </Card>
       </div>
-      {error && <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>}
-      {message && <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Lab Order ID" value={form.order_id} onChange={(e) => setForm({...form, order_id: e.target.value})} required />
-          <Input label="Verified By (Lab Tech ID)" value={form.verified_by} onChange={(e) => setForm({...form, verified_by: e.target.value})} required />
-        </div>
-        <Input label="Result Value" value={form.result_value} onChange={(e) => setForm({...form, result_value: e.target.value})} required />
-        <Button type="submit" variant="default" className="w-full" isLoading={loading}>
-          Enter Result
-        </Button>
-      </form>
     </div>
   );
 }
