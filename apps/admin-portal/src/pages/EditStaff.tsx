@@ -142,26 +142,39 @@ export default function EditStaff() {
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-              <Input
-                label="Full name"
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                required
-              />
-              <Input
-                label="Email"
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                required
-              />
-              <Input
-                label="Phone"
-                type="tel"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+1 234 567 8900"
-              />
+              <div>
+                <Label htmlFor="edit-staff-full-name" required>
+                  Full name
+                </Label>
+                <Input
+                  id="edit-staff-full-name"
+                  value={form.full_name}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-staff-email" required>
+                  Email
+                </Label>
+                <Input
+                  id="edit-staff-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-staff-phone">Phone</Label>
+                <Input
+                  id="edit-staff-phone"
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder="+1 234 567 8900"
+                />
+              </div>
             </div>
           </section>
 
@@ -178,25 +191,31 @@ export default function EditStaff() {
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-              <Select
-                label="Role"
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-              >
-                {roles.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </Select>
-              <Input
-                label="Organization"
-                value={form.organization_id}
-                onChange={(e) =>
-                  setForm({ ...form, organization_id: e.target.value })
-                }
-                placeholder="Organization ID"
-              />
+              <div>
+                <Label htmlFor="edit-staff-role">Role</Label>
+                <Select
+                  id="edit-staff-role"
+                  value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value })}
+                >
+                  {roles.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="edit-staff-organization">Organization</Label>
+                <Input
+                  id="edit-staff-organization"
+                  value={form.organization_id}
+                  onChange={(e) =>
+                    setForm({ ...form, organization_id: e.target.value })
+                  }
+                  placeholder="Organization ID"
+                />
+              </div>
             </div>
           </section>
 
