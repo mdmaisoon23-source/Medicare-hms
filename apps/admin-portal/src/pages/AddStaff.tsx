@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  ErrorAlert,
+  Input,
+  PageHeader,
+  Select,
+} from "@medi-care/ui";
+import { ArrowLeft, Plus } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function AddStaff() {
@@ -44,86 +51,122 @@ export default function AddStaff() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Add Staff</h1>
-        <p className="text-gray-600">Add a new staff member to the hospital</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Add staff"
+        subtitle="Create a staff account and assign appropriate access."
+        actions={
+          <Button variant="secondary">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to staff
+          </Button>
+        }
+      />
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
+        <ErrorAlert
+          title="Unable to create staff account"
+          message={error}
+        />
       )}
       {message && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>
+        <Alert
+          variant="success"
+          title="Staff member created"
+          description={message}
+        />
       )}
 
-      <Card className="p-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Email</label>
+      <Card>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-lg font-semibold text-navy">
+                Personal details
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Required fields are marked with an asterisk.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
               <Input
+                label="Full name"
+                value={form.full_name}
+                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                placeholder="John Doe"
+                required
+              />
+              <Input
+                label="Email"
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="name@company.com"
                 required
               />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Password</label>
               <Input
+                label="Password"
                 type="password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder="••••••••"
                 required
               />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Full Name</label>
               <Input
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                placeholder="John Doe"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Role</label>
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {roles.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Phone</label>
-              <Input
+                label="Phone"
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+1 234 567 8900"
               />
             </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Organization</label>
+          </section>
+
+          <div className="border-t border-border" />
+
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-lg font-semibold text-navy">
+                Department &amp; access
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Assign the staff member's role and organization.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
+              <Select
+                label="Role"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+              >
+                {roles.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </Select>
               <Input
+                label="Organization"
                 value={form.organization_id}
-                onChange={(e) => setForm({ ...form, organization_id: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, organization_id: e.target.value })
+                }
                 placeholder="Organization ID"
               />
             </div>
+          </section>
+
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary">
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" isLoading={loading}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Create staff account
+            </Button>
           </div>
-          <Button type="submit" variant="default" className="w-full" isLoading={loading}>
-            Create Staff Member
-          </Button>
         </form>
       </Card>
     </div>
