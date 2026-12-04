@@ -3,13 +3,26 @@ import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/layout/Layout";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
+import PatientsList from "@/pages/PatientsList";
+import PatientProfile from "@/pages/PatientProfile";
 import StaffManagement from "@/pages/StaffManagement";
-import Doctors from "@/pages/Doctors";
+import AddStaff from "@/pages/AddStaff";
+import EditStaff from "@/pages/EditStaff";
+import RoleAssignment from "@/pages/RoleAssignment";
 import Departments from "@/pages/Departments";
+import BillingOverview from "@/pages/BillingOverview";
 import RevenueReports from "@/pages/RevenueReports";
 import AuditLog from "@/pages/AuditLog";
-import BedBoard from "@/pages/BedBoard";
-import AdmitDischarge from "@/pages/AdmitDischarge";
+import Settings from "@/pages/Settings";
+import AccessDenied from "@/pages/AccessDenied";
+
+function RoleGuard({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  if (!user || user.role !== "admin") {
+    return <Navigate to="/access-denied" replace />;
+  }
+  return <>{children}</>;
+}
 
 function App() {
   const { isAuthenticated } = useAuth();
@@ -19,13 +32,18 @@ function App() {
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Dashboard />} />
-            <Route path="staff" element={<StaffManagement />} />
-            <Route path="doctors" element={<Doctors />} />
-            <Route path="departments" element={<Departments />} />
-            <Route path="reports" element={<RevenueReports />} />
-            <Route path="audit" element={<AuditLog />} />
-            <Route path="bed-board" element={<BedBoard />} />
-            <Route path="admit-discharge" element={<AdmitDischarge />} />
+            <Route path="patients" element={<RoleGuard><PatientsList /></RoleGuard>} />
+            <Route path="patients/:id" element={<RoleGuard><PatientProfile /></RoleGuard>} />
+            <Route path="staff" element={<RoleGuard><StaffManagement /></RoleGuard>} />
+            <Route path="staff/add" element={<RoleGuard><AddStaff /></RoleGuard>} />
+            <Route path="staff/edit/:id" element={<RoleGuard><EditStaff /></RoleGuard>} />
+            <Route path="staff/role/:id" element={<RoleGuard><RoleAssignment /></RoleGuard>} />
+            <Route path="departments" element={<RoleGuard><Departments /></RoleGuard>} />
+            <Route path="billing" element={<RoleGuard><BillingOverview /></RoleGuard>} />
+            <Route path="reports" element={<RoleGuard><RevenueReports /></RoleGuard>} />
+            <Route path="audit" element={<RoleGuard><AuditLog /></RoleGuard>} />
+            <Route path="settings" element={<RoleGuard><Settings /></RoleGuard>} />
+            <Route path="access-denied" element={<AccessDenied />} />
           </Route>
           <Route path="login" element={<Login />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
@@ -39,4 +57,5 @@ function App() {
     </Router>
   );
 }
+
 export default App;

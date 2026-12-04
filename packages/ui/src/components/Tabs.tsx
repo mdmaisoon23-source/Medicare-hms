@@ -8,17 +8,23 @@ interface TabsProps {
 
 interface TabsListProps {
   children: React.ReactNode;
+  className?: string;
 }
 
 interface TabsTriggerProps {
   value: string;
   children: React.ReactNode;
+  className?: string;
+  onValueChange?: (value: string) => void;
 }
 
 interface TabsContentProps {
   value: string;
   children: React.ReactNode;
+  className?: string;
 }
+
+const TabsContext = React.createContext<{ value: string; setValue: (v: string) => void } | null>(null);
 
 const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ className, children }, ref) => (
   <div
@@ -34,15 +40,17 @@ const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ className, c
 TabsList.displayName = "TabsList";
 
 const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(({ className, value, children, onValueChange, ...props }, ref) => {
-  const [activeValue, setActiveValue] = React.useContext(TabsContext);
+  const ctx = React.useContext(TabsContext);
+  const activeValue = ctx?.value;
+  const setActiveValue = ctx?.setValue;
   const isActive = activeValue === value;
 
   return (
     <button
       ref={ref}
       onClick={() => {
-        setActiveValue(value);
-        onValueChange(value);
+        setActiveValue?.(value);
+        onValueChange?.(value);
       }}
       className={[
         "flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors",
@@ -60,7 +68,8 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(({ cla
 TabsTrigger.displayName = "TabsTrigger";
 
 const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(({ className, value, children }, ref) => {
-  const [activeValue] = React.useContext(TabsContext);
+  const ctx = React.useContext(TabsContext);
+  const activeValue = ctx?.value;
   const isActive = activeValue === value;
 
   if (!isActive) return null;
@@ -78,8 +87,6 @@ const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(({ classN
   );
 });
 TabsContent.displayName = "TabsContent";
-
-const TabsContext = React.createContext<{ value: string; setValue: (v: string) => void } | null>(null);
 
 export function Tabs({ value, onValueChange, children }: TabsProps) {
   return (

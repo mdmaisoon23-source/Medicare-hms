@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Card } from "@medi-care/ui";
+import { Card, TableCell } from "@medi-care/ui";
 import { api } from "@/services/api";
 
 export default function Doctors() {
@@ -46,10 +46,10 @@ export default function Doctors() {
               <tbody>
                 {doctors.map((d: any) => (
                   <tr key={d.id} className="border-b border-gray-100">
-                    <td className="py-3 px-4 text-gray-900">{d.full_name}</td>
-                    <td className="py-3 px-4 text-gray-900">{d.email}</td>
-                    <td className="py-3 px-4 text-gray-900">General Medicine</td>
-                    <td className="py-3 px-4 text-gray-900">₹500</td>
+                    <TableCell className="py-3 px-4 text-gray-900">{d.full_name}</TableCell>
+                    <TableCell className="py-3 px-4 text-gray-900">{d.email}</TableCell>
+                    <TableCell className="py-3 px-4 text-gray-900">General Medicine</TableCell>
+                    <TableCell className="py-3 px-4 text-gray-900">₹500</TableCell>
                   </tr>
                 ))}
               </tbody>

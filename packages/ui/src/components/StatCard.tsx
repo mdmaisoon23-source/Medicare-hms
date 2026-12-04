@@ -28,7 +28,7 @@ export function StatCard({
         <div className="flex-1">
           <p className="text-sm font-medium text-gray-600 mb-1">{title}</p>
           <p className="text-2xl font-bold text-gray-900 tracking-tight">{value}</p>
-          {change && (
+          {change && changeType && (
             <p className={`text-xs font-medium ${changeStyles[changeType]}`}>
               {change}
             </p>

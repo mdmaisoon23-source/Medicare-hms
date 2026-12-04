@@ -1,21 +1,23 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@medi-care/ui";
 import { Input } from "@medi-care/ui";
 import { Card } from "@medi-care/ui";
+import { Table, TableHead, TableRow, TableCell, TableHead as TableHeadEl } from "@medi-care/ui";
+import { Badge } from "@medi-care/ui";
 import { api } from "@/services/api";
 
 export default function StaffManagement() {
   const [users, setUsers] = useState<any[]>([]);
-  const [form, setForm] = useState({
-    email: "", password: "", full_name: "", role: "receptionist"
-  });
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
 
   const loadUsers = async () => {
     try {
-      const res = await api.get<any>("/users/");
+      const res = await api.get<any[]>("/users/");
       setUsers(res || []);
     } catch (err: any) {
       setError(err.message || "Failed to load users");
@@ -24,75 +26,67 @@ export default function StaffManagement() {
     }
   };
 
-  const createUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    setMessage("");
-    try {
-      const res = await api.post<any>("/users/", form);
-      setMessage("Staff member created successfully!");
-      setForm({ email: "", password: "", full_name: "", role: "receptionist" });
-      loadUsers();
-    } catch (err: any) {
-      setError(err.message || "Failed to create staff");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const roles = ["admin", "receptionist", "doctor", "nurse", "pharmacist", "lab_technician"];
-
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900">Staff Management</h1>
-        <p className="text-gray-600">Manage hospital staff and roles</p>
-      </div>
-      {error && <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>}
-      {message && <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>}
-      <form onSubmit={createUser} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})} required />
-          <Input label="Password" type="password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} required />
-          <Input label="Full Name" value={form.full_name} onChange={(e) => setForm({...form, full_name: e.target.value})} required />
-          <select value={form.role} onChange={(e) => setForm({...form, role: e.target.value})} className="w-full border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            {roles.map((r) => <option key={r} value={r}>{r}</option>)}
-          </select>
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Staff Management</h1>
+          <p className="text-gray-600">Manage hospital staff and roles</p>
         </div>
-        <Button type="submit" variant="default" className="w-full" isLoading={loading}>
-          Add Staff Member
+        <Button variant="default" onClick={() => {}}>
+          Add Staff
         </Button>
-      </form>
-      <Card>
-        <h3 className="text-sm font-medium text-gray-500 mb-4">Staff Directory</h3>
+      </div>
+
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
+      )}
+
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
         {loading ? (
-          <div className="p-4">Loading...</div>
+          <div className="flex flex-col items-center justify-center py-12">
+            <div className="animate-spin h-8 w-8 rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
+            <p className="mt-4 text-sm text-gray-500">Loading staff...</p>
+          </div>
         ) : users.length === 0 ? (
-          <p className="text-sm text-gray-500">No staff members found</p>
+          <p className="text-gray-500 text-sm">No staff found</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Name</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Email</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Role</th>
-                </tr>
-              </thead>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Email</TableCell>
+                  <TableCell>Role</TableCell>
+                  <TableCell>Organization</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell className="text-right">Actions</TableCell>
+                </TableRow>
+              </TableHead>
               <tbody>
-                {users.map((u: any) => (
-                  <tr key={u.id} className="border-b border-gray-100">
-                    <td className="py-3 px-4 text-gray-900">{u.full_name}</td>
-                    <td className="py-3 px-4 text-gray-900">{u.email}</td>
-                    <td className="py-3 px-4"><Badge variant="info">{u.role}</Badge></td>
-                  </tr>
+                {users.map((u) => (
+                  <TableRow key={u.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <TableCell className="text-gray-900">{u.full_name}</TableCell>
+                    <TableCell className="text-gray-600">{u.email}</TableCell>
+                    <TableCell>
+                      <Badge variant="info" size="sm">{u.role}</Badge>
+                    </TableCell>
+                    <TableCell className="text-gray-600">{u.organization?.name || "-"}</TableCell>
+                    <TableCell>
+                      <Badge variant="success" size="sm">Active</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" onClick={() => {}}>
+                        Edit
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

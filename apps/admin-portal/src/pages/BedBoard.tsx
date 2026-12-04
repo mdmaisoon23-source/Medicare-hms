@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Card } from "@medi-care/ui";
+import { Card, TableCell } from "@medi-care/ui";
 import { Badge } from "@medi-care/ui";
 
 export default function BedBoard() {
@@ -55,10 +55,10 @@ export default function BedBoard() {
                   <tbody>
                     {ward.beds.map((bed: any) => (
                       <tr key={bed.id} className="border-b border-gray-100">
-                        <td className="py-3 px-4 text-gray-900">{bed.bed_number}</td>
-                        <td className="py-3 px-4 text-gray-900">{bed.bed_type}</td>
-                        <td className="py-3 px-4"><Badge variant={bed.status === "vacant" ? "success" : "error"}>{bed.status}</Badge></td>
-                        <td className="py-3 px-4 text-gray-900">₹{bed.daily_rate}</td>
+                        <TableCell className="py-3 px-4 text-gray-900">{bed.bed_number}</TableCell>
+                        <TableCell className="py-3 px-4 text-gray-900">{bed.bed_type}</TableCell>
+                        <TableCell className="py-3 px-4"><Badge variant={bed.status === "vacant" ? "success" : "error"}>{bed.status}</Badge></TableCell>
+                        <TableCell className="py-3 px-4 text-gray-900">₹{bed.daily_rate}</TableCell>
                       </tr>
                     ))}
                   </tbody>

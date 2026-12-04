@@ -6,7 +6,7 @@ import { Card } from "@medi-care/ui";
 interface LoginFormProps {
   onSubmit: (data: { email: string; password: string }) => void | Promise<void>;
   isLoading?: boolean;
-  error?: string;
+  error?: string | null;
 }
 
 export function LoginForm({ onSubmit, isLoading = false, error }: LoginFormProps) {
