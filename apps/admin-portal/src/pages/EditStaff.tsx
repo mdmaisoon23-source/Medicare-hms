@@ -1,8 +1,16 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  ErrorAlert,
+  Input,
+  PageHeader,
+  Select,
+  Skeleton,
+} from "@medi-care/ui";
+import { ArrowLeft, Save } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function EditStaff() {
@@ -55,28 +63,6 @@ export default function EditStaff() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="animate-spin h-8 w-8 rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Card className="w-full max-w-md p-6">
-          <h2 className="text-xl font-bold text-red-600 mb-2">Error</h2>
-          <p className="text-gray-600">{error}</p>
-          <Button onClick={() => window.history.back()} className="mt-4">
-            Go Back
-          </Button>
-        </Card>
-      </div>
-    )
-  }
-
   const roles = [
     { value: "admin", label: "Admin" },
     { value: "receptionist", label: "Receptionist" },
@@ -87,75 +73,141 @@ export default function EditStaff() {
     { value: "patient", label: "Patient" },
   ];
 
-  return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Edit Staff</h1>
-        <p className="text-gray-600">Edit staff member details</p>
+  const headerActions = (
+    <Button variant="secondary">
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+      Back to staff
+    </Button>
+  );
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Edit staff"
+          subtitle="Update staff details, department and account status."
+          actions={headerActions}
+        />
+        <Card>
+          <Skeleton variant="text" lines={8} />
+        </Card>
       </div>
+    );
+  }
 
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
-      )}
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Edit staff"
+          subtitle="Update staff details, department and account status."
+          actions={headerActions}
+        />
+        <ErrorAlert
+          title="Unable to load staff member"
+          message={error}
+          onRetry={loadUser}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Edit staff"
+        subtitle="Update staff details, department and account status."
+        actions={headerActions}
+      />
+
       {message && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded text-green-600 text-sm">{message}</div>
+        <Alert
+          variant="success"
+          title="Staff member updated"
+          description={message}
+        />
       )}
 
-      <Card className="p-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Email</label>
+      <Card>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-lg font-semibold text-navy">
+                Personal details
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Required fields are marked with an asterisk.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
               <Input
+                label="Full name"
+                value={form.full_name}
+                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                required
+              />
+              <Input
+                label="Email"
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
               />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Full Name</label>
               <Input
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Role</label>
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {roles.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Phone</label>
-              <Input
+                label="Phone"
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+1 234 567 8900"
               />
             </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Organization</label>
+          </section>
+
+          <div className="border-t border-border" />
+
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-lg font-semibold text-navy">
+                Department &amp; access
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Update the staff member's role and organization.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
+              <Select
+                label="Role"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+              >
+                {roles.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </Select>
               <Input
+                label="Organization"
                 value={form.organization_id}
-                onChange={(e) => setForm({ ...form, organization_id: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, organization_id: e.target.value })
+                }
                 placeholder="Organization ID"
               />
             </div>
+          </section>
+
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary">
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" isLoading={saving}>
+              <Save className="h-4 w-4" aria-hidden="true" />
+              Save changes
+            </Button>
           </div>
-          <Button type="submit" variant="default" className="w-full" isLoading={saving}>
-            Save Changes
-          </Button>
         </form>
       </Card>
     </div>
