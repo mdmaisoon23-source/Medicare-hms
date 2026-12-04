@@ -5,6 +5,7 @@ import {
   Card,
   ErrorAlert,
   Input,
+  Label,
   PageHeader,
   Select,
 } from "@medi-care/ui";
@@ -90,36 +91,54 @@ export default function AddStaff() {
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-              <Input
-                label="Full name"
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                placeholder="John Doe"
-                required
-              />
-              <Input
-                label="Email"
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="name@company.com"
-                required
-              />
-              <Input
-                label="Password"
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="••••••••"
-                required
-              />
-              <Input
-                label="Phone"
-                type="tel"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+1 234 567 8900"
-              />
+              <div>
+                <Label htmlFor="add-staff-full-name" required>
+                  Full name
+                </Label>
+                <Input
+                  id="add-staff-full-name"
+                  value={form.full_name}
+                  onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                  placeholder="John Doe"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="add-staff-email" required>
+                  Email
+                </Label>
+                <Input
+                  id="add-staff-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="name@company.com"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="add-staff-password" required>
+                  Password
+                </Label>
+                <Input
+                  id="add-staff-password"
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="add-staff-phone">Phone</Label>
+                <Input
+                  id="add-staff-phone"
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder="+1 234 567 8900"
+                />
+              </div>
             </div>
           </section>
 
@@ -136,25 +155,31 @@ export default function AddStaff() {
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-              <Select
-                label="Role"
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-              >
-                {roles.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </Select>
-              <Input
-                label="Organization"
-                value={form.organization_id}
-                onChange={(e) =>
-                  setForm({ ...form, organization_id: e.target.value })
-                }
-                placeholder="Organization ID"
-              />
+              <div>
+                <Label htmlFor="add-staff-role">Role</Label>
+                <Select
+                  id="add-staff-role"
+                  value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value })}
+                >
+                  {roles.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="add-staff-organization">Organization</Label>
+                <Input
+                  id="add-staff-organization"
+                  value={form.organization_id}
+                  onChange={(e) =>
+                    setForm({ ...form, organization_id: e.target.value })
+                  }
+                  placeholder="Organization ID"
+                />
+              </div>
             </div>
           </section>
 
