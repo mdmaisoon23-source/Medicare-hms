@@ -1,9 +1,22 @@
 import { useState, useEffect } from "react";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { Table, TableHead, TableRow, TableCell, TableHead as TableHeadEl } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorAlert,
+  PageHeader,
+  Pagination,
+  Skeleton,
+  StatCard,
+  StatusBadge,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@medi-care/ui";
+import { Building2, Plus, UserCheck, Users } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function StaffManagement() {
@@ -26,67 +39,124 @@ export default function StaffManagement() {
     }
   };
 
+  const totalStaff = users.length;
+  const activeStaff = users.filter(
+    (user) => user.is_active !== false,
+  ).length;
+  const totalPages = Math.max(1, Math.ceil(users.length / 10));
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Staff Management</h1>
-          <p className="text-gray-600">Manage hospital staff and roles</p>
-        </div>
-        <Button variant="default" onClick={() => {}}>
-          Add Staff
-        </Button>
+      <PageHeader
+        title="Staff directory"
+        subtitle="Manage hospital staff, departments and access."
+        actions={
+          <>
+            <Button variant="secondary">
+              <Building2 className="h-4 w-4" aria-hidden="true" />
+              Departments
+            </Button>
+            <Button variant="primary">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add staff
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
+          title="Total staff"
+          value={totalStaff}
+          icon={<Users className="h-5 w-5" aria-hidden="true" />}
+        />
+        <StatCard
+          title="Active accounts"
+          value={activeStaff}
+          icon={<UserCheck className="h-5 w-5" aria-hidden="true" />}
+        />
       </div>
 
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
-      )}
-
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <div className="animate-spin h-8 w-8 rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
-            <p className="mt-4 text-sm text-gray-500">Loading staff...</p>
+      <Card
+        className="overflow-hidden p-0"
+        header={
+          <h2 className="text-lg font-semibold text-navy">Hospital staff</h2>
+        }
+        footer={
+          <Pagination
+            page={1}
+            totalPages={totalPages}
+            onPageChange={() => {}}
+            totalItems={users.length}
+            pageSize={10}
+          />
+        }
+      >
+        {error ? (
+          <div className="p-5 sm:p-6">
+            <ErrorAlert
+              title="Unable to load staff"
+              message={error}
+              onRetry={loadUsers}
+            />
+          </div>
+        ) : loading ? (
+          <div className="p-5 sm:p-6">
+            <Skeleton variant="row" count={6} />
           </div>
         ) : users.length === 0 ? (
-          <p className="text-gray-500 text-sm">No staff found</p>
+          <EmptyState
+            title="No staff found"
+            description="Staff accounts will appear here once they are created."
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Email</TableCell>
-                  <TableCell>Role</TableCell>
-                  <TableCell>Organization</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell className="text-right">Actions</TableCell>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Staff member</TableHead>
+                <TableHead>Department</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Account</TableHead>
+                <TableHead>Last active</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <tbody>
+              {users.map((u) => (
+                <TableRow key={u.id}>
+                  <TableCell>
+                    <p className="font-semibold text-navy">
+                      {u.full_name || "-"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {u.email || u.id || "-"}
+                    </p>
+                  </TableCell>
+                  <TableCell>{u.organization?.name || "-"}</TableCell>
+                  <TableCell>
+                    <Badge variant="info" size="sm">
+                      {u.role || "-"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      status={u.is_active === false ? "inactive" : "active"}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    {u.last_active || u.last_login || "-"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="quiet" size="sm">
+                      Edit staff
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <tbody>
-                {users.map((u) => (
-                  <TableRow key={u.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <TableCell className="text-gray-900">{u.full_name}</TableCell>
-                    <TableCell className="text-gray-600">{u.email}</TableCell>
-                    <TableCell>
-                      <Badge variant="info" size="sm">{u.role}</Badge>
-                    </TableCell>
-                    <TableCell className="text-gray-600">{u.organization?.name || "-"}</TableCell>
-                    <TableCell>
-                      <Badge variant="success" size="sm">Active</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" onClick={() => {}}>
-                        Edit
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+              ))}
+            </tbody>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
