@@ -5,9 +5,10 @@ import { Button, Checkbox, Input } from "@medi-care/ui";
 
 interface SignInProps {
   onLogin?: (user: { role: string; email: string; name: string }) => void;
+  onSubmit?: (data: { email: string; password: string }) => Promise<void> | void;
 }
 
-export function SignIn({ onLogin }: SignInProps) {
+export function SignIn({ onLogin, onSubmit }: SignInProps) {
   const [error, setError] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -19,6 +20,18 @@ export function SignIn({ onLogin }: SignInProps) {
   const handleLogin = async (data: { email: string; password: string }) => {
     setIsLoading(true);
     setError(null);
+
+    if (onSubmit) {
+      try {
+        await onSubmit({ email: data.email, password: data.password });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Login failed. Please try again.");
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
     try {
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 800));
