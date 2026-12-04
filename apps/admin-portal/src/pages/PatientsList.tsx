@@ -62,7 +62,7 @@ export default function PatientsList() {
   const loadPatients = async () => {
     try {
       const res = await api.get<any[]>("/patients/");
-      setPatients(res || []);
+      setPatients(Array.isArray(res) ? res : (res as any)?.patients ?? []);
     } catch (err: any) {
       setError(err.message || "Failed to load patients");
     } finally {

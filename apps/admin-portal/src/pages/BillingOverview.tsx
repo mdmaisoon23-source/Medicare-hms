@@ -54,7 +54,7 @@ export default function BillingOverview() {
   const loadBills = async () => {
     try {
       const res = await api.get<any[]>("/billing/bills/");
-      setBills(res || []);
+      setBills(Array.isArray(res) ? res : (res as any)?.bills ?? []);
     } catch (err: any) {
       setError(err.message || "Failed to load bills");
     } finally {
