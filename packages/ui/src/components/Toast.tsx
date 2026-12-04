@@ -1,38 +1,87 @@
 import * as React from "react";
-import { X } from "lucide-react";
+import {
+  CircleCheck,
+  CircleExclamationPoint,
+  Info,
+  X,
+} from "lucide-react";
+
+type ToastVariant =
+  | "default"
+  | "destructive"
+  | "success"
+  | "error"
+  | "info";
 
 interface ToastProps {
   id: string;
   title: string;
   description?: string;
-  variant?: "default" | "destructive" | "success";
+  variant?: ToastVariant;
   onClose: () => void;
 }
 
-const variants = {
-  default: "bg-white border border-gray-200 text-gray-900",
-  destructive: "bg-red-50 border border-red-200 text-red-900",
-  success: "bg-green-50 border border-green-200 text-green-900",
+const variantStyles: Record<ToastVariant, string> = {
+  default: "border-border bg-white text-navy",
+  destructive: "border-danger/20 bg-danger-soft text-danger-text",
+  error: "border-danger/20 bg-danger-soft text-danger-text",
+  success: "border-success/20 bg-success-soft text-success-text",
+  info: "border-info/20 bg-info-soft text-info-text",
 };
 
-export function Toast({ id, title, description, variant = "default", onClose }: ToastProps) {
+const iconStyles: Record<ToastVariant, string> = {
+  default: "bg-page text-slate",
+  destructive: "bg-white/70 text-danger",
+  error: "bg-white/70 text-danger",
+  success: "bg-white/70 text-success",
+  info: "bg-white/70 text-info",
+};
+
+function ToastIcon({ variant }: { variant: ToastVariant }) {
+  if (variant === "success") {
+    return <CircleCheck className="h-4 w-4" aria-hidden="true" />;
+  }
+  if (variant === "destructive" || variant === "error") {
+    return <CircleExclamationPoint className="h-4 w-4" aria-hidden="true" />;
+  }
+  return <Info className="h-4 w-4" aria-hidden="true" />;
+}
+
+export function Toast({
+  title,
+  description,
+  variant = "default",
+  onClose,
+}: ToastProps) {
   return (
     <div
       className={[
-        "flex items-start justify-between p-4 rounded-xl border shadow-lg",
-        variants[variant],
-      ].filter(Boolean).join(" ")}
+        "flex items-start gap-3 rounded-2xl border p-4 shadow-lg",
+        variantStyles[variant],
+      ].join(" ")}
       role="alert"
     >
-      <div className="flex-1">
+      <span
+        className={[
+          "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+          iconStyles[variant],
+        ].join(" ")}
+      >
+        <ToastIcon variant={variant} />
+      </span>
+      <div className="min-w-0 flex-1">
         <h3 className="text-sm font-semibold">{title}</h3>
-        {description && <p className="text-sm text-opacity-70 mt-1">{description}</p>}
+        {description && (
+          <p className="mt-1 text-sm opacity-80">{description}</p>
+        )}
       </div>
       <button
+        type="button"
         onClick={onClose}
-        className="ml-2 inline-flex items-center justify-center rounded-md p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+        aria-label="Dismiss notification"
+        className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] opacity-60 transition-opacity hover:bg-white/60 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
@@ -45,9 +94,9 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   return (
-    <div className="fixed top-0 right-0 z-50 p-4 flex flex-col gap-2 pointer-events-none">
+    <div className="pointer-events-none fixed right-0 top-0 z-50 flex w-full max-w-sm flex-col gap-2 p-4">
       {toasts.map((toast) => (
-        <div key={toast.id} className="pointer-events-auto w-full max-w-sm">
+        <div key={toast.id} className="pointer-events-auto w-full">
           <Toast {...toast} onClose={() => onDismiss(toast.id)} />
         </div>
       ))}

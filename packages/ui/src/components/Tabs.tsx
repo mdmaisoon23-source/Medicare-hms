@@ -6,86 +6,97 @@ interface TabsProps {
   children: React.ReactNode;
 }
 
-interface TabsListProps {
+interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
-  className?: string;
 }
 
-interface TabsTriggerProps {
+interface TabsTriggerProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   value: string;
   children: React.ReactNode;
-  className?: string;
   onValueChange?: (value: string) => void;
 }
 
-interface TabsContentProps {
+interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
   value: string;
   children: React.ReactNode;
-  className?: string;
 }
 
-const TabsContext = React.createContext<{ value: string; setValue: (v: string) => void } | null>(null);
+const TabsContext = React.createContext<{
+  value: string;
+  setValue: (v: string) => void;
+} | null>(null);
 
-const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ className, children }, ref) => (
-  <div
-    ref={ref}
-    className={[
-      "inline-flex h-9 items-center justify-center rounded-md bg-gray-50 p-1 text-gray-500",
-      className,
-    ].filter(Boolean).join(" ")}
-  >
-    {children}
-  </div>
-));
-TabsList.displayName = "TabsList";
-
-const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(({ className, value, children, onValueChange, ...props }, ref) => {
-  const ctx = React.useContext(TabsContext);
-  const activeValue = ctx?.value;
-  const setActiveValue = ctx?.setValue;
-  const isActive = activeValue === value;
-
-  return (
-    <button
-      ref={ref}
-      onClick={() => {
-        setActiveValue?.(value);
-        onValueChange?.(value);
-      }}
-      className={[
-        "flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors",
-        isActive
-          ? "bg-indigo-600 text-white shadow-sm"
-          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
-        className,
-      ].filter(Boolean).join(" ")}
-      {...props}
-    >
-      {children}
-    </button>
-  );
-});
-TabsTrigger.displayName = "TabsTrigger";
-
-const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(({ className, value, children }, ref) => {
-  const ctx = React.useContext(TabsContext);
-  const activeValue = ctx?.value;
-  const isActive = activeValue === value;
-
-  if (!isActive) return null;
-
-  return (
+const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
+  ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
       className={[
-        "rounded-lg border border-gray-200 bg-white p-4 text-gray-900 shadow-sm",
+        "inline-flex items-center gap-1 rounded-full border border-border bg-page p-1",
         className,
-      ].filter(Boolean).join(" ")}
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      {...props}
     >
       {children}
     </div>
-  );
-});
+  ),
+);
+TabsList.displayName = "TabsList";
+
+const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
+  ({ className, value, children, onValueChange, onClick, ...props }, ref) => {
+    const ctx = React.useContext(TabsContext);
+    const isActive = ctx?.value === value;
+
+    return (
+      <button
+        ref={ref}
+        type="button"
+        onClick={(event) => {
+          onClick?.(event);
+          ctx?.setValue(value);
+          onValueChange?.(value);
+        }}
+        aria-selected={isActive}
+        className={[
+          "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+          isActive
+            ? "bg-white text-primary-dark shadow-soft"
+            : "text-muted hover:text-navy",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        {...props}
+      >
+        {children}
+      </button>
+    );
+  },
+);
+TabsTrigger.displayName = "TabsTrigger";
+
+const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
+  ({ className, value, children, ...props }, ref) => {
+    const ctx = React.useContext(TabsContext);
+    if (ctx?.value !== value) return null;
+
+    return (
+      <div
+        ref={ref}
+        className={["mt-4 text-sm text-slate", className]
+          .filter(Boolean)
+          .join(" ")}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  },
+);
 TabsContent.displayName = "TabsContent";
 
 export function Tabs({ value, onValueChange, children }: TabsProps) {
