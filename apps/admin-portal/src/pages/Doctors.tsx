@@ -1,5 +1,17 @@
 import { useState, useEffect } from "react";
-import { Card, TableCell } from "@medi-care/ui";
+import {
+  Card,
+  Table,
+  TableHeader,
+  TableHead,
+  TableRow,
+  TableCell,
+  Skeleton,
+  ErrorAlert,
+  EmptyState,
+  PageHeader,
+} from "@medi-care/ui";
+import { Stethoscope } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function Doctors() {
@@ -21,42 +33,56 @@ export default function Doctors() {
   useEffect(() => { loadDoctors(); }, []);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900">Doctors</h1>
-        <p className="text-gray-600">Manage doctors and departments</p>
-      </div>
-      {message && <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
+    <div className="space-y-6">
+      <PageHeader
+        title="Doctors"
+        subtitle="Manage doctors and departments."
+      />
+
+      {message && (
+        <ErrorAlert
+          message={message}
+          title="Unable to load doctors"
+          onRetry={loadDoctors}
+        />
+      )}
+
+      <Card
+        header={<h2 className="text-lg font-semibold text-navy">Doctors</h2>}
+      >
         {loading ? (
-          <div className="p-4">Loading...</div>
+          <Skeleton variant="row" count={5} />
         ) : doctors.length === 0 ? (
-          <p className="text-gray-500">No doctors found</p>
+          <EmptyState
+            title="No doctors found"
+            description="Doctors added to your hospital will appear here."
+            icon={<Stethoscope className="h-6 w-6" aria-hidden="true" />}
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Name</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Email</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Department</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Fee</th>
-                </tr>
-              </thead>
-              <tbody>
-                {doctors.map((d: any) => (
-                  <tr key={d.id} className="border-b border-gray-100">
-                    <TableCell className="py-3 px-4 text-gray-900">{d.full_name}</TableCell>
-                    <TableCell className="py-3 px-4 text-gray-900">{d.email}</TableCell>
-                    <TableCell className="py-3 px-4 text-gray-900">General Medicine</TableCell>
-                    <TableCell className="py-3 px-4 text-gray-900">₹500</TableCell>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Department</TableHead>
+                <TableHead>Fee</TableHead>
+              </TableRow>
+            </TableHeader>
+            <tbody>
+              {doctors.map((d: any) => (
+                <TableRow key={d.id}>
+                  <TableCell className="font-semibold text-navy">
+                    {d.full_name}
+                  </TableCell>
+                  <TableCell className="text-muted">{d.email}</TableCell>
+                  <TableCell className="text-slate">General Medicine</TableCell>
+                  <TableCell className="text-slate">₹500</TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

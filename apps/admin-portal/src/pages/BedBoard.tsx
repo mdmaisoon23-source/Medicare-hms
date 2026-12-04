@@ -1,6 +1,19 @@
 import { useState, useEffect } from "react";
-import { Card, TableCell } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import {
+  Card,
+  Table,
+  TableHeader,
+  TableHead,
+  TableRow,
+  TableCell,
+  Badge,
+  StatusBadge,
+  Skeleton,
+  ErrorAlert,
+  EmptyState,
+  PageHeader,
+} from "@medi-care/ui";
+import { BedDouble } from "lucide-react";
 
 export default function BedBoard() {
   const [board, setBoard] = useState<any[]>([]);
@@ -24,46 +37,84 @@ export default function BedBoard() {
   useEffect(() => { loadBedBoard(); }, []);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900">Bed Board</h1>
-        <p className="text-gray-600">View bed occupancy across all wards</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Bed board"
+        subtitle="View bed occupancy across all wards."
+      />
+
       {message && (
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>
+        <ErrorAlert
+          message={message}
+          title="Unable to load bed board"
+          onRetry={loadBedBoard}
+        />
       )}
+
       {loading ? (
-        <div className="p-4">Loading...</div>
+        <Skeleton variant="card" count={2} />
+      ) : board.length === 0 ? (
+        <Card>
+          <EmptyState
+            title="No wards available"
+            description="Bed occupancy will appear here once wards are configured."
+            icon={<BedDouble className="h-6 w-6" aria-hidden="true" />}
+          />
+        </Card>
       ) : (
         <div className="space-y-4">
           {board.map((ward: any) => (
-            <Card key={ward.ward_id}>
-              <div className="flex justify-between items-center mb-3">
-                <h3 className="text-lg font-bold text-gray-900">{ward.ward_name}</h3>
-                <Badge variant="info">{ward.beds.length} beds</Badge>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="py-3 px-4 text-left font-medium text-gray-600">Bed Number</th>
-                      <th className="py-3 px-4 text-left font-medium text-gray-600">Type</th>
-                      <th className="py-3 px-4 text-left font-medium text-gray-600">Status</th>
-                      <th className="py-3 px-4 text-left font-medium text-gray-600">Daily Rate</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ward.beds.map((bed: any) => (
-                      <tr key={bed.id} className="border-b border-gray-100">
-                        <TableCell className="py-3 px-4 text-gray-900">{bed.bed_number}</TableCell>
-                        <TableCell className="py-3 px-4 text-gray-900">{bed.bed_type}</TableCell>
-                        <TableCell className="py-3 px-4"><Badge variant={bed.status === "vacant" ? "success" : "error"}>{bed.status}</Badge></TableCell>
-                        <TableCell className="py-3 px-4 text-gray-900">₹{bed.daily_rate}</TableCell>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <Card
+              key={ward.ward_id}
+              header={
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold text-navy">
+                    {ward.ward_name}
+                  </h2>
+                  <Badge variant="info">{ward.beds.length} beds</Badge>
+                </div>
+              }
+            >
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Bed number</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Daily rate</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <tbody>
+                  {ward.beds.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4} className="py-0">
+                        <EmptyState
+                          title="No beds in this ward"
+                          description="Beds added to this ward will appear here."
+                          icon={<BedDouble className="h-6 w-6" aria-hidden="true" />}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    ward.beds.map((bed: any) => (
+                      <TableRow key={bed.id}>
+                        <TableCell className="font-semibold text-navy">
+                          {bed.bed_number}
+                        </TableCell>
+                        <TableCell className="text-slate">
+                          {bed.bed_type}
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge status={bed.status} />
+                        </TableCell>
+                        <TableCell className="text-slate">
+                          ₹{bed.daily_rate}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </tbody>
+              </Table>
             </Card>
           ))}
         </div>

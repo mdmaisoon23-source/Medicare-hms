@@ -1,9 +1,21 @@
 import { useState, useEffect } from "react";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { Table, TableHead, TableRow, TableCell } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import {
+  Button,
+  Select,
+  Card,
+  Table,
+  TableHeader,
+  TableHead,
+  TableRow,
+  TableCell,
+  Pagination,
+  Skeleton,
+  ErrorAlert,
+  EmptyState,
+  PageHeader,
+  Badge,
+} from "@medi-care/ui";
+import { ShieldCheck } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function RoleAssignment() {
@@ -38,60 +50,92 @@ export default function RoleAssignment() {
   const roles = ["admin", "receptionist", "doctor", "nurse", "pharmacist", "lab_technician", "patient"];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Role Assignment</h1>
-        <p className="text-gray-600">Assign roles to staff members</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Role assignment"
+        subtitle="Control which hospital records and actions staff can access."
+        actions={<Button variant="primary">Save role assignment</Button>}
+      />
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
+        <ErrorAlert
+          message={error}
+          title="Unable to load role assignments"
+          onRetry={loadUsers}
+        />
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
+      <Card
+        header={
+          <div>
+            <h2 className="text-lg font-semibold text-navy">Assign access</h2>
+            <p className="mt-1 text-sm text-muted">
+              Choose a staff member, then review the permissions for their portal
+              role.
+            </p>
+          </div>
+        }
+        footer={
+          <Pagination
+            page={1}
+            totalPages={1}
+            totalItems={users.length}
+            pageSize={10}
+            onPageChange={() => {}}
+          />
+        }
+      >
         {loading ? (
-          <div className="p-4">Loading...</div>
+          <Skeleton variant="row" count={5} />
         ) : users.length === 0 ? (
-          <p className="text-gray-500">No users found</p>
+          <EmptyState
+            title="No users found"
+            description="Staff members will appear here once their accounts are created."
+            icon={<ShieldCheck className="h-6 w-6" aria-hidden="true" />}
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Email</TableCell>
-                  <TableCell>Current Role</TableCell>
-                  <TableCell>Assign Role</TableCell>
-                </TableRow>
-              </TableHead>
-              <tbody>
-                {users.map((u) => (
-                  <TableRow key={u.id} className="border-b border-gray-100">
-                    <TableCell className="text-gray-900">{u.full_name}</TableCell>
-                    <TableCell className="text-gray-600">{u.email}</TableCell>
-                    <TableCell>
-                      <Badge variant="info" size="sm">{u.role}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <select
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Current role</TableHead>
+                <TableHead>Assign role</TableHead>
+              </TableRow>
+            </TableHeader>
+            <tbody>
+              {users.map((u) => (
+                <TableRow key={u.id}>
+                  <TableCell className="font-semibold text-navy">
+                    {u.full_name}
+                  </TableCell>
+                  <TableCell className="text-muted">{u.email}</TableCell>
+                  <TableCell>
+                    <Badge variant="accent">
+                      {u.role.replace(/_/g, " ").replace(/^\w/, (c: string) => c.toUpperCase())}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="-mb-4 min-w-[160px]">
+                      <Select
                         value={u.role}
                         onChange={(e) => updateRole(u.id, e.target.value)}
-                        className="w-full border border-gray-300 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="h-9 text-sm"
                       >
                         {roles.map((r) => (
                           <option key={r} value={r}>
                             {r.charAt(0).toUpperCase() + r.slice(1)}
                           </option>
                         ))}
-                      </select>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+                      </Select>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
