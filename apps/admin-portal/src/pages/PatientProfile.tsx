@@ -1,9 +1,44 @@
 import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { Button } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import {
+  Avatar,
+  Button,
+  Card,
+  EmptyState,
+  ErrorAlert,
+  PageHeader,
+  Skeleton,
+  StatusBadge,
+} from "@medi-care/ui";
 import { api } from "@/services/api";
+
+function formatAge(dateOfBirth?: string) {
+  if (!dateOfBirth) return "-";
+  const birth = new Date(dateOfBirth);
+  if (Number.isNaN(birth.getTime())) return "-";
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && today.getDate() < birth.getDate())
+  ) {
+    age -= 1;
+  }
+  return age >= 0 ? `${age}` : "-";
+}
+
+function InfoRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div>
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <div className="mt-1 text-sm font-medium text-navy">{value}</div>
+    </div>
+  );
+}
+
+const tabs = ["Overview", "Visits & admissions", "Documents", "Billing", "Activity"];
 
 export default function PatientProfile() {
   const { id } = useParams<{ id: string }>();
@@ -28,101 +63,190 @@ export default function PatientProfile() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="animate-spin h-8 w-8 rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
+      <div className="space-y-6">
+        <PageHeader
+          title="Patient profile"
+          subtitle="Patient demographics, care history and administrative details."
+        />
+        <Skeleton variant="card" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Skeleton variant="card" count={2} />
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Card className="w-full max-w-md p-6">
-          <h2 className="text-xl font-bold text-red-600 mb-2">Error</h2>
-          <p className="text-gray-600">{error}</p>
-          <Button onClick={() => window.history.back()} className="mt-4">
-            Go Back
-          </Button>
-        </Card>
+      <div className="space-y-6">
+        <PageHeader
+          title="Patient profile"
+          subtitle="Patient demographics, care history and administrative details."
+        />
+        <ErrorAlert
+          title="Unable to load patient"
+          message={error}
+          onRetry={loadPatient}
+        />
       </div>
     );
   }
 
   if (!patient) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Card className="w-full max-w-md p-6 text-center">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Patient Not Found</h2>
-          <p className="text-gray-600">The patient you're looking for doesn't exist.</p>
+      <div className="space-y-6">
+        <PageHeader
+          title="Patient profile"
+          subtitle="Patient demographics, care history and administrative details."
+        />
+        <Card>
+          <EmptyState
+            title="Patient not found"
+            description="The patient you're looking for doesn't exist or may have been removed."
+            action={
+              <Button variant="secondary">
+                Back to patients
+              </Button>
+            }
+          />
         </Card>
       </div>
     );
   }
 
+  const fullName =
+    `${patient.first_name ?? ""} ${patient.last_name ?? ""}`.trim() || "-";
+  const age = formatAge(patient.date_of_birth);
+  const metaItems: string[] = [];
+  if (patient.uhid) metaItems.push(`MRN ${patient.uhid}`);
+  if (patient.gender) metaItems.push(patient.gender);
+  if (age !== "-") metaItems.push(`${age} years`);
+  if (patient.date_of_birth) metaItems.push(`DOB ${patient.date_of_birth}`);
+
+  const location =
+    [
+      patient.department?.name || patient.department,
+      patient.ward,
+      patient.bed,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "-";
+
+  const emergencyContact =
+    [patient.emergency_contact_name, patient.emergency_contact_phone]
+      .filter(Boolean)
+      .join(" · ") || "-";
+
+  const attendingPhysician =
+    patient.attending_physician?.full_name ||
+    patient.attending_physician ||
+    "-";
+
   return (
     <div className="space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Patient Profile</h1>
-        <p className="text-gray-600">UHID: {patient.uhid}</p>
+      <PageHeader
+        title="Patient profile"
+        subtitle="Patient demographics, care history and administrative details."
+      />
+
+      <Card>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar name={fullName} size="lg" />
+            <div className="min-w-0">
+              <h2 className="truncate text-2xl font-bold text-navy">
+                {fullName}
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {metaItems.length > 0 ? metaItems.join(" · ") : "MRN -"}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary">Back to patients</Button>
+            <Button variant="primary">Edit patient</Button>
+          </div>
+        </div>
+      </Card>
+
+      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-page p-1">
+        {tabs.map((tab, index) => (
+          <button
+            key={tab}
+            type="button"
+            className={[
+              "rounded-[10px] px-4 py-2 text-sm transition-colors",
+              index === 0
+                ? "bg-white font-semibold text-accent-dark shadow-sm"
+                : "font-medium text-muted hover:text-navy",
+            ].join(" ")}
+          >
+            {tab}
+          </button>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <h3 className="text-sm font-medium text-gray-500 mb-4">Personal Information</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Name</span>
-              <span className="text-gray-900">{patient.first_name} {patient.last_name}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Date of Birth</span>
-              <span className="text-gray-900">{patient.date_of_birth || "-"}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Gender</span>
-              <span className="text-gray-900">{patient.gender || "-"}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Blood Group</span>
-              <span className="text-gray-900">{patient.blood_group || "-"}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Phone</span>
-              <span className="text-gray-900">{patient.phone || "-"}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Address</span>
-              <span className="text-gray-900">{patient.address || "-"}</span>
-            </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card
+          header={
+            <h2 className="text-lg font-semibold text-navy">
+              Personal information
+            </h2>
+          }
+        >
+          <div className="space-y-4">
+            <InfoRow label="Phone" value={patient.phone || "-"} />
+            <InfoRow label="Email" value={patient.email || "-"} />
+            <InfoRow label="Address" value={patient.address || "-"} />
+            <InfoRow label="Emergency contact" value={emergencyContact} />
+            <InfoRow label="Blood group" value={patient.blood_group || "-"} />
+            <InfoRow label="Allergies" value={patient.allergies || "-"} />
+            <InfoRow
+              label="Chronic conditions"
+              value={patient.chronic_conditions || "-"}
+            />
           </div>
         </Card>
-        <Card>
-          <h3 className="text-sm font-medium text-gray-500 mb-4">Emergency Contact</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Name</span>
-              <span className="text-gray-900">{patient.emergency_contact_name || "-"}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Phone</span>
-              <span className="text-gray-900">{patient.emergency_contact_phone || "-"}</span>
-            </div>
-          </div>
-        </Card>
-        <Card>
-          <h3 className="text-sm font-medium text-gray-500 mb-4">Medical Information</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Allergies</span>
-              <span className="text-gray-900">{patient.allergies || "None reported"}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-500">Chronic Conditions</span>
-              <span className="text-gray-900">{patient.chronic_conditions || "None reported"}</span>
-            </div>
+
+        <Card
+          header={
+            <h2 className="text-lg font-semibold text-navy">
+              Current admission
+            </h2>
+          }
+        >
+          <div className="space-y-4">
+            <InfoRow label="Department / ward" value={location} />
+            <InfoRow
+              label="Attending physician"
+              value={attendingPhysician}
+            />
+            <InfoRow label="Admitted" value={patient.admitted_at || "-"} />
+            <InfoRow
+              label="Status"
+              value={
+                patient.status ? (
+                  <StatusBadge status={patient.status} />
+                ) : (
+                  "-"
+                )
+              }
+            />
+            <InfoRow label="Allergies" value={patient.allergies || "-"} />
           </div>
         </Card>
       </div>
+
+      <Card
+        header={
+          <h2 className="text-lg font-semibold text-navy">Recent activity</h2>
+        }
+      >
+        <EmptyState
+          title="No recent activity"
+          description="Patient activity will appear here as care events are recorded."
+        />
+      </Card>
     </div>
   );
 }
