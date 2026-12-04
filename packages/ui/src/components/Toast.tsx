@@ -5,14 +5,14 @@ import {
   X,
 } from "lucide-react";
 
-type ToastVariant =
+export type ToastVariant =
   | "default"
   | "destructive"
   | "success"
   | "error"
   | "info";
 
-interface ToastProps {
+export interface ToastProps {
   id: string;
   title: string;
   description?: string;
@@ -86,7 +86,7 @@ export function Toast({
   );
 }
 
-interface ToastContainerProps {
+export interface ToastContainerProps {
   toasts: ToastProps[];
   onDismiss: (id: string) => void;
 }

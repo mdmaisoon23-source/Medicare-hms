@@ -1,6 +1,6 @@
 import * as React from "react";
 
-interface StatCardProps {
+export interface StatCardProps {
   title: string;
   value: string | number;
   change?: string;

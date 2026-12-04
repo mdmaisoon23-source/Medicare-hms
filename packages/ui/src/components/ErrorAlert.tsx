@@ -1,6 +1,6 @@
 import { CircleExclamationPoint, RefreshCw, X } from "lucide-react";
 
-interface ErrorAlertProps {
+export interface ErrorAlertProps {
   message: string;
   onDismiss?: () => void;
   title?: string;

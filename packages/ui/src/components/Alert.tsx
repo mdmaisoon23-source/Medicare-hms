@@ -6,7 +6,7 @@ import {
   X,
 } from "lucide-react";
 
-type AlertVariant =
+export type AlertVariant =
   | "default"
   | "success"
   | "warning"
@@ -14,7 +14,7 @@ type AlertVariant =
   | "destructive"
   | "info";
 
-interface AlertProps
+export interface AlertProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   variant?: AlertVariant;
   title?: React.ReactNode;

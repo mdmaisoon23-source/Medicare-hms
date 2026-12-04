@@ -1,23 +1,23 @@
 import * as React from "react";
 
-interface TabsProps {
+export interface TabsProps {
   value: string;
   onValueChange: (value: string) => void;
   children: React.ReactNode;
 }
 
-interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-interface TabsTriggerProps
+export interface TabsTriggerProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   value: string;
   children: React.ReactNode;
   onValueChange?: (value: string) => void;
 }
 
-interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
   value: string;
   children: React.ReactNode;
 }

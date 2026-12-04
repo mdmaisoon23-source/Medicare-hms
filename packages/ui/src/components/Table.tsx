@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 
-interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
+export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
   children?: React.ReactNode;
 }
 
@@ -20,7 +20,7 @@ export function Table({ className, children, ...props }: TableProps) {
   );
 }
 
-type TableHeaderProps = React.HTMLAttributes<HTMLTableSectionElement>;
+export type TableHeaderProps = React.HTMLAttributes<HTMLTableSectionElement>;
 
 export function TableHeader({ className, children, ...props }: TableHeaderProps) {
   return (
@@ -35,7 +35,7 @@ export function TableHeader({ className, children, ...props }: TableHeaderProps)
   );
 }
 
-type TableRowProps = React.HTMLAttributes<HTMLTableRowElement>;
+export type TableRowProps = React.HTMLAttributes<HTMLTableRowElement>;
 
 export function TableRow({ className, children, ...props }: TableRowProps) {
   return (
@@ -53,7 +53,7 @@ export function TableRow({ className, children, ...props }: TableRowProps) {
   );
 }
 
-type TableCellProps = React.TdHTMLAttributes<HTMLTableCellElement>;
+export type TableCellProps = React.TdHTMLAttributes<HTMLTableCellElement>;
 
 export function TableCell({ className, children, ...props }: TableCellProps) {
   return (
@@ -68,7 +68,7 @@ export function TableCell({ className, children, ...props }: TableCellProps) {
   );
 }
 
-interface TableHeadProps
+export interface TableHeadProps
   extends React.ThHTMLAttributes<HTMLTableCellElement> {
   sortable?: boolean;
   sortDirection?: "asc" | "desc" | null;

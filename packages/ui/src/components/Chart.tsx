@@ -20,7 +20,7 @@ const DONUT_PALETTE = [
   "#EF4444",
 ];
 
-interface ChartSeries {
+export interface ChartSeries {
   name: string;
   data: number[];
   color?: string;
@@ -92,7 +92,7 @@ function ChartLegend({ items }: { items: { name: string; color: string }[] }) {
   );
 }
 
-interface SparklineProps {
+export interface SparklineProps {
   data: number[];
   width?: number;
   height?: number;
@@ -161,7 +161,7 @@ export function Sparkline({
   );
 }
 
-interface BarChartProps {
+export interface BarChartProps {
   data?: { label: string; value: number }[];
   series?: ChartSeries[];
   labels?: string[];
@@ -322,7 +322,7 @@ export function BarChart({
   );
 }
 
-interface LineChartProps {
+export interface LineChartProps {
   data?: { label: string; value: number }[];
   series?: ChartSeries[];
   labels?: string[];
@@ -525,13 +525,13 @@ export function LineChart({
   );
 }
 
-interface DonutDatum {
+export interface DonutDatum {
   label: string;
   value: number;
   color?: string;
 }
 
-interface DonutProps {
+export interface DonutProps {
   data: DonutDatum[];
   size?: number;
   thickness?: number;

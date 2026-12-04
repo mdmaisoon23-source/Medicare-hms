@@ -1,7 +1,7 @@
 import * as React from "react";
 import { X } from "lucide-react";
 
-interface ModalProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface ModalProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   isOpen: boolean;
   onClose: () => void;
   children?: React.ReactNode;
