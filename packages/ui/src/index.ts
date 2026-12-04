@@ -12,11 +12,25 @@ export { Avatar } from "./components/Avatar";
 export { Loading } from "./components/Loading";
 export { EmptyState } from "./components/EmptyState";
 export { ErrorAlert } from "./components/ErrorAlert";
-export { SkeletonLoader } from "./components/SkeletonLoader";
-export { Table, TableHead, TableRow, TableCell, TableHead as TableHeadEl } from "./components/Table";
+export { Skeleton, SkeletonLoader } from "./components/SkeletonLoader";
+export {
+  Table,
+  TableHeader,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableHead as TableHeadEl,
+} from "./components/Table";
+export { Pagination } from "./components/Pagination";
 export { Modal } from "./components/Modal";
 export { StatCard } from "./components/StatCard";
 export { Toast, ToastContainer } from "./components/Toast";
+export { Alert } from "./components/Alert";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/Tabs";
 export { Sparkline, BarChart } from "./components/Chart";
-export { Breadcrumbs } from "./components/Sidebar";
+export { FileUpload } from "./components/FileUpload";
+export { Timeline } from "./components/Timeline";
+export type { TimelineItem } from "./components/Timeline";
+export { PageHeader } from "./components/PageHeader";
+export { Breadcrumb, Breadcrumbs } from "./components/Breadcrumb";
+export type { BreadcrumbItem } from "./components/Breadcrumb";
