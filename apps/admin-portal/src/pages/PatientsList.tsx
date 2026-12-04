@@ -1,10 +1,52 @@
 import { useState, useEffect } from "react";
-import { Button } from "@medi-care/ui";
-import { Input } from "@medi-care/ui";
-import { Card } from "@medi-care/ui";
-import { Table, TableHead, TableRow, TableCell, TableHead as TableHeadEl } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorAlert,
+  Input,
+  PageHeader,
+  Pagination,
+  Select,
+  Skeleton,
+  StatCard,
+  StatusBadge,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@medi-care/ui";
+import {
+  Bed,
+  CheckCircle2,
+  Stethoscope,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { api } from "@/services/api";
+
+function formatAge(dateOfBirth?: string) {
+  if (!dateOfBirth) return "-";
+  const birth = new Date(dateOfBirth);
+  if (Number.isNaN(birth.getTime())) return "-";
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && today.getDate() < birth.getDate())
+  ) {
+    age -= 1;
+  }
+  return age >= 0 ? `${age}` : "-";
+}
+
+function formatStatus(value: string) {
+  return value
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
 
 export default function PatientsList() {
   const [patients, setPatients] = useState<any[]>([]);
@@ -39,92 +81,155 @@ export default function PatientsList() {
 
   const statuses = ["registered", "checked_in", "in_consultation", "completed", "cancelled"];
 
+  const totalPatients = patients.length;
+  const admittedCount = patients.filter(
+    (patient) => patient.status === "admitted",
+  ).length;
+  const outpatientCount = patients.filter(
+    (patient) => patient.status === "outpatient",
+  ).length;
+  const dischargedCount = patients.filter(
+    (patient) => patient.status === "discharged",
+  ).length;
+  const totalPages = Math.max(1, Math.ceil(filteredPatients.length / 10));
+
   return (
     <div className="space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Patients</h1>
-        <p className="text-gray-600">Manage patient records</p>
-      </div>
+      <PageHeader
+        title="Patients list"
+        subtitle="Find and manage patient records across your hospital."
+        actions={
+          <Button variant="primary">
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            Register patient
+          </Button>
+        }
+      />
 
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded text-red-600 text-sm">{error}</div>
-      )}
-
-      <div className="flex gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <Input
           placeholder="Search patients by name or UHID..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-80"
+          className="sm:w-80"
         />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-md text-sm bg-white"
-        >
-          <option value="">All Status</option>
-          {statuses.map((s) => (
-            <option key={s} value={s}>
-              {s.charAt(0).toUpperCase() + s.slice(1)}
-            </option>
-          ))}
-        </select>
+        <div className="sm:w-48">
+          <Select
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">All statuses</option>
+            {statuses.map((status) => (
+              <option key={status} value={status}>
+                {formatStatus(status)}
+              </option>
+            ))}
+          </Select>
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <div className="animate-spin h-8 w-8 rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
-            <p className="mt-4 text-sm text-gray-500">Loading patients...</p>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title="Total patients"
+          value={totalPatients}
+          icon={<Users className="h-5 w-5" aria-hidden="true" />}
+        />
+        <StatCard
+          title="Admitted"
+          value={admittedCount}
+          icon={<Bed className="h-5 w-5" aria-hidden="true" />}
+        />
+        <StatCard
+          title="Outpatients"
+          value={outpatientCount}
+          icon={<Stethoscope className="h-5 w-5" aria-hidden="true" />}
+        />
+        <StatCard
+          title="Discharged"
+          value={dischargedCount}
+          icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+        />
+      </div>
+
+      <Card
+        className="overflow-hidden p-0"
+        header={
+          <h2 className="text-lg font-semibold text-navy">Patient records</h2>
+        }
+        footer={
+          <Pagination
+            page={1}
+            totalPages={totalPages}
+            onPageChange={() => {}}
+            totalItems={filteredPatients.length}
+            pageSize={10}
+          />
+        }
+      >
+        {error ? (
+          <div className="p-5 sm:p-6">
+            <ErrorAlert
+              title="Unable to load patients"
+              message={error}
+              onRetry={loadPatients}
+            />
+          </div>
+        ) : loading ? (
+          <div className="p-5 sm:p-6">
+            <Skeleton variant="row" count={6} />
           </div>
         ) : filteredPatients.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-sm text-gray-500">No patients found</p>
-          </div>
+          <EmptyState
+            title="No patients found"
+            description="Try adjusting your search or status filter."
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>UHID</TableCell>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Phone</TableCell>
-                  <TableCell>Gender</TableCell>
-                  <TableCell>Blood Group</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell className="text-right">Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <tbody>
-                {filteredPatients.map((p) => (
-                  <TableRow key={p.id} className="hover:bg-gray-50 cursor-pointer">
-                    <TableCell className="font-medium text-gray-900">{p.uhid}</TableCell>
-                    <TableCell className="text-gray-900">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Patient / MRN</TableHead>
+                <TableHead>Age / sex</TableHead>
+                <TableHead>Department</TableHead>
+                <TableHead>Last visit</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <tbody>
+              {filteredPatients.map((p) => (
+                <TableRow key={p.id}>
+                  <TableCell>
+                    <p className="font-semibold text-navy">
                       {p.first_name} {p.last_name}
-                    </TableCell>
-                    <TableCell className="text-gray-600">{p.phone || "-"}</TableCell>
-                    <TableCell className="text-gray-600">{p.gender || "-"}</TableCell>
-                    <TableCell className="text-gray-600">{p.blood_group || "-"}</TableCell>
-                    <TableCell>
-                      <Badge variant="info">{p.status}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {}}
-                        className="px-3 py-1.5 text-sm"
-                      >
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </tbody>
-            </Table>
-          </div>
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {p.uhid || "-"}
+                    </p>
+                  </TableCell>
+                  <TableCell>
+                    {formatAge(p.date_of_birth)} / {p.gender || "-"}
+                  </TableCell>
+                  <TableCell>
+                    {p.department?.name || p.department || "-"}
+                  </TableCell>
+                  <TableCell>
+                    {p.last_visit || p.updated_at || "-"}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={p.status || "unknown"} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="quiet" size="sm">
+                      View profile
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
