@@ -1,5 +1,3 @@
-import * as React from "react";
-
 interface SkeletonLoaderProps {
   height?: number;
   width?: number | string;

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { CircleExclamationPoint, RefreshCw, X } from "lucide-react";
 
 interface ErrorAlertProps {
