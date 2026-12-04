@@ -6,6 +6,8 @@
   --accent: #F97316;
   --accent-dark: #C2410C;
   --accent-soft: #FFEDD5;
+  --hero-from: #B45309;
+  --hero-to: #F97316;
 }
 
 @layer base {

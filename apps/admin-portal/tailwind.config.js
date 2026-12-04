@@ -25,6 +25,7 @@ export default {
         accent: 'var(--accent)',
         'accent-dark': 'var(--accent-dark)',
         'accent-soft': 'var(--accent-soft)',
+        hero: { from: 'var(--hero-from)', to: 'var(--hero-to)' },
       },
       borderRadius: {
         card: '16px',
