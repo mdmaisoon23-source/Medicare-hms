@@ -1,21 +1,66 @@
-import { useState, useEffect } from "react";
-import { Button, Card } from "@medi-care/ui";
-import { Badge } from "@medi-care/ui";
+import { useEffect, useState } from "react";
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  ErrorAlert,
+  PageHeader,
+  Skeleton,
+  StatCard,
+  StatusBadge,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@medi-care/ui";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
+import { api } from "@/services/api";
+
+function formatDate(value?: string) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatTime(value?: string) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  if (!/[T ]\d{1,2}:\d{2}/.test(value)) return "—";
+  return date.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export default function Appointments() {
   const [appointments, setAppointments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   const loadAppointments = async () => {
+    setLoading(true);
+    setError("");
     try {
-      const res = await fetch("http://localhost:8000/api/v1/appointments/");
-      if (res.ok) {
-        const data = await res.json();
-        setAppointments(data.appointments || []);
-      }
+      const res = await api.get<any>("/appointments/");
+      const list = Array.isArray(res) ? res : res?.appointments ?? [];
+      setAppointments(list);
     } catch (err: any) {
-      setMessage(err.message || "Failed to load appointments");
+      setError(err.message || "Failed to load appointments");
     } finally {
       setLoading(false);
     }
@@ -25,50 +70,167 @@ export default function Appointments() {
     setMessage("Booking feature - please use Reception portal to book appointments");
   };
 
-  useEffect(() => { loadAppointments(); }, []);
+  useEffect(() => {
+    loadAppointments();
+  }, []);
+
+  const upcoming = appointments.filter(
+    (appointment: any) =>
+      appointment.status === "scheduled" || appointment.status === "booked",
+  ).length;
+  const completed = appointments.filter(
+    (appointment: any) => appointment.status === "completed",
+  ).length;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold text-gray-900">My Appointments</h1>
-        <p className="text-gray-600">Book and manage appointments</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Appointments"
+        subtitle="Book and manage your appointments."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={loadAppointments}
+              isLoading={loading}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Refresh
+            </Button>
+            <Button type="button" variant="primary" onClick={bookAppointment}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Book appointment
+            </Button>
+          </>
+        }
+      />
+
       {message && (
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded text-blue-600 text-sm">{message}</div>
+        <Alert
+          variant="info"
+          description={message}
+          onDismiss={() => setMessage("")}
+        />
       )}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <div className="flex justify-between items-center mb-4">
-          <Button onClick={bookAppointment} variant="default">Book New Appointment</Button>
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} variant="card" />
+          ))}
         </div>
+      ) : (
+        !error && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <StatCard
+              title="Booked"
+              value={appointments.length}
+              icon={<CalendarDays className="h-5 w-5" aria-hidden="true" />}
+            />
+            <StatCard
+              title="Upcoming"
+              value={upcoming}
+              icon={<Clock3 className="h-5 w-5" aria-hidden="true" />}
+            />
+            <StatCard
+              title="Completed"
+              value={completed}
+              icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+            />
+          </div>
+        )
+      )}
+
+      <Card
+        className="overflow-hidden"
+        header={
+          <div>
+            <h2 className="text-lg font-semibold text-navy">My appointments</h2>
+            <p className="mt-0.5 text-sm text-muted">
+              Your booked visits and their current status.
+            </p>
+          </div>
+        }
+      >
         {loading ? (
-          <div className="p-4">Loading...</div>
+          <Skeleton variant="row" count={4} />
+        ) : error ? (
+          <ErrorAlert
+            title="Unable to load appointments"
+            message={error}
+            onRetry={loadAppointments}
+            onDismiss={() => setError("")}
+          />
         ) : appointments.length === 0 ? (
-          <p className="text-gray-500">No appointments found</p>
+          <EmptyState
+            title="No appointments yet"
+            description="Appointments booked for you will appear here."
+            icon={<CalendarDays className="h-6 w-6" aria-hidden="true" />}
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={loadAppointments}
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                Refresh
+              </Button>
+            }
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Doctor ID</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Date</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Status</th>
-                  <th className="py-3 px-4 text-left font-medium text-gray-600">Token</th>
-                </tr>
-              </thead>
+          <div className="-mx-5 -my-5 sm:-mx-6 sm:-my-6">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Doctor ID</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Visit type</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Token</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
               <tbody>
-                {appointments.map((a: any) => (
-                  <tr key={a.id} className="border-b border-gray-100">
-                    <td className="py-3 px-4 text-gray-900">{a.doctor_id}</td>
-                    <td className="py-3 px-4 text-gray-900">{a.appointment_date}</td>
-                    <td className="py-3 px-4"><Badge variant={a.status === "completed" ? "success" : "info"}>{a.status}</Badge></td>
-                    <td className="py-3 px-4 text-gray-900">{a.token_number || "--"}</td>
-                  </tr>
+                {appointments.map((appointment: any) => (
+                  <TableRow key={appointment.id}>
+                    <TableCell className="font-medium text-navy">
+                      {appointment.doctor_id || "—"}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(appointment.appointment_date)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatTime(appointment.appointment_date)}
+                    </TableCell>
+                    <TableCell>{appointment.appointment_type || "—"}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={appointment.status || "scheduled"} />
+                    </TableCell>
+                    <TableCell>{appointment.token_number || "—"}</TableCell>
+                    <TableCell className="text-right">
+                      {appointment.status === "scheduled" ||
+                      appointment.status === "booked" ? (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={bookAppointment}
+                        >
+                          Book
+                        </Button>
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
