@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Card } from "./Card";
 
 interface StatCardProps {
   title: string;
@@ -9,6 +8,12 @@ interface StatCardProps {
   icon?: React.ReactNode;
 }
 
+const changeStyles = {
+  positive: "bg-success-soft text-success-text",
+  negative: "bg-danger-soft text-danger-text",
+  neutral: "bg-page text-slate",
+};
+
 export function StatCard({
   title,
   value,
@@ -16,26 +21,34 @@ export function StatCard({
   changeType,
   icon,
 }: StatCardProps) {
-  const changeStyles = {
-    positive: "text-green-600 bg-green-50",
-    negative: "text-red-600 bg-red-50",
-    neutral: "text-gray-600 bg-gray-50",
-  };
-
   return (
-    <Card className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-border bg-white p-5 shadow-soft sm:p-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-600 mb-1">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 tracking-tight">{value}</p>
-          {change && changeType && (
-            <p className={`text-xs font-medium ${changeStyles[changeType]}`}>
-              {change}
-            </p>
+        <div className="flex min-w-0 items-center gap-3">
+          {icon && (
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-dark">
+              {icon}
+            </div>
           )}
+          <p className="truncate text-sm font-medium text-muted">{title}</p>
         </div>
-        {icon && <div className="rounded-lg bg-gray-100 p-3">{icon}</div>}
+        {change && (
+          <span
+            className={[
+              "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold",
+              changeStyles[changeType ?? "neutral"],
+            ].join(" ")}
+          >
+            {change}
+          </span>
+        )}
       </div>
-    </Card>
+      <div className="mt-4">
+        <p className="text-3xl font-bold tracking-tight text-navy">{value}</p>
+        {change && (
+          <p className="mt-1 text-xs text-muted">vs. previous period</p>
+        )}
+      </div>
+    </div>
   );
 }

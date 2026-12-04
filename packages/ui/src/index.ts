@@ -1,7 +1,14 @@
 export { Button } from "./components/Button";
 export { Input } from "./components/Input";
+export { Select } from "./components/Select";
+export { Textarea } from "./components/Textarea";
+export { Label } from "./components/Label";
+export { DateInput } from "./components/DateInput";
+export { TimeInput } from "./components/TimeInput";
+export { Checkbox } from "./components/Checkbox";
 export { Card } from "./components/Card";
-export { Badge } from "./components/Badge";
+export { Badge, StatusBadge } from "./components/Badge";
+export { Avatar } from "./components/Avatar";
 export { Loading } from "./components/Loading";
 export { EmptyState } from "./components/EmptyState";
 export { ErrorAlert } from "./components/ErrorAlert";
