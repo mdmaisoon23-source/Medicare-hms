@@ -1,5 +1,7 @@
 // Shared TypeScript types for MediCare HMS
 
+export * from "./branding";
+
 export type UserRole =
   | "admin"
   | "receptionist"

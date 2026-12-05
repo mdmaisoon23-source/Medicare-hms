@@ -1,3 +1,6 @@
+// Branding
+export * from "./branding";
+
 // Components
 export { Button } from "./components/Button";
 export type {
