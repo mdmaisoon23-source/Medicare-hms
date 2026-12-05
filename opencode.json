@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["npx","-y","@playwright/mcp@latest","--headless","--isolated","--executable-path","/usr/bin/google-chrome","--no-sandbox","--allowed-origins","https://medicare-api-0i0y.onrender.com;https://medicare-admin-awqe.onrender.com;https://medicare-reception.onrender.com;https://medicare-lab-zpna.onrender.com;https://medicare-doctor-621y.onrender.com;https://medicare-patient.onrender.com;https://medicare-pharmacy-t3gs.onrender.com"],
+      "enabled": true
+    }
+  }
+}
