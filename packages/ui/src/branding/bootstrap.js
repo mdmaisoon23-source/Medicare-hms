@@ -152,8 +152,8 @@
         ? document.getElementById("app-favicon")
         : null;
     var favicon = config.assets && config.assets.faviconUrl;
-    if (link && link.setAttribute) {
-      link.setAttribute("href", favicon || "/favicon.default.png");
+    if (link && link.setAttribute && favicon) {
+      link.setAttribute("href", favicon);
     }
 
     var theme =

@@ -5,18 +5,17 @@ import {
   DEFAULT_BRANDING_COLORS,
 } from "@medi-care/types";
 
-const DEFAULT_FAVICON = "/favicon.default.png";
-
-function setFavicon(href: string): void {
+// The page's own <link id="app-favicon"> href is the default; only a tenant
+// favicon URL overrides it, and it is restored when the tenant has none.
+function setFavicon(href: string | null): void {
   if (typeof document === "undefined") return;
-  let link = document.getElementById("app-favicon") as HTMLLinkElement | null;
-  if (!link) {
-    link = document.createElement("link");
-    link.id = "app-favicon";
-    link.rel = "icon";
-    document.head.appendChild(link);
+  const link = document.getElementById("app-favicon") as HTMLLinkElement | null;
+  if (!link) return;
+  if (!link.dataset.defaultHref) {
+    link.dataset.defaultHref = link.getAttribute("href") || "";
   }
-  link.href = href;
+  const next = href || link.dataset.defaultHref;
+  if (next) link.setAttribute("href", next);
 }
 
 function setThemeColor(color: string): void {
@@ -45,11 +44,7 @@ export function useDocumentBranding(
     const appName = config.appName || DEFAULT_BRANDING.appName;
     document.title = portalLabel ? `${appName} - ${portalLabel}` : appName;
 
-    setFavicon(
-      config.assets.faviconUrl ||
-        DEFAULT_BRANDING.assets.faviconUrl ||
-        DEFAULT_FAVICON
-    );
+    setFavicon(config.assets.faviconUrl || null);
     setThemeColor(
       config.colors.primary ||
         DEFAULT_BRANDING_COLORS.primary ||
