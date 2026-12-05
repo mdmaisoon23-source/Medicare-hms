@@ -7,7 +7,9 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(sa.String(36), primary_key=True)
-    hospital_id: Mapped[str] = mapped_column(sa.String(36), sa.ForeignKey("hospitals.id"), nullable=False, index=True)
+    hospital_id: Mapped[str | None] = mapped_column(
+        sa.String(36), sa.ForeignKey("hospitals.id"), nullable=True, index=True
+    )
     email: Mapped[str] = mapped_column(sa.String(255), unique=True, nullable=False, index=True)
     hashed_password: Mapped[str] = mapped_column(sa.String(255), nullable=False)
     full_name: Mapped[str] = mapped_column(sa.String(255), nullable=False)

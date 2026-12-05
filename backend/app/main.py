@@ -14,6 +14,7 @@ from app.api.routers.users import router as users_router
 from app.api.routers.audit import router as audit_router
 from app.api.routers.department import router as department_router
 from app.api.routers.branding import router as branding_router
+from app.api.routers.platform import router as platform_router
 from app.core.config import settings
 
 app = FastAPI(title=settings.API_TITLE, version="0.1.0")
@@ -39,6 +40,7 @@ app.include_router(admissions_router, prefix="/admissions", tags=["admissions"])
 app.include_router(audit_router, prefix="/audit", tags=["audit"])
 app.include_router(department_router, prefix="/departments", tags=["departments"])
 app.include_router(branding_router, tags=["branding"])
+app.include_router(platform_router, prefix="/platform", tags=["platform"])
 
 
 @app.get("/health")

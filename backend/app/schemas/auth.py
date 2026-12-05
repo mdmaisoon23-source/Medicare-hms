@@ -25,7 +25,7 @@ class UserOut(BaseModel):
     email: EmailStr
     full_name: str
     role: str
-    hospital_id: str
+    hospital_id: Optional[str] = None
     hospital_name: Optional[str] = None
     is_active: bool
 
