@@ -1,9 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import brandingPlugin from "../../packages/ui/vite-plugin-branding";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), brandingPlugin()],
   resolve: {
     dedupe: ["react", "react-dom", "react-router-dom", "lucide-react"],
     alias: {

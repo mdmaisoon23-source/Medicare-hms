@@ -1,5 +1,13 @@
+import createBrandPreset from "../../packages/ui/tailwind-preset.cjs";
+
 /** @type {import('tailwindcss').Config} */
 export default {
+  presets: [
+    createBrandPreset({
+      primary: "#0E9F9A",
+      secondary: "#475569",
+    }),
+  ],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -12,7 +20,11 @@ export default {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
       },
       colors: {
-        primary: { DEFAULT: '#0E9F9A', dark: '#0B7F7B', soft: '#E6F6F5' },
+        primary: {
+          DEFAULT: 'rgb(var(--brand-primary-500, 14 159 154) / <alpha-value>)',
+          dark: 'rgb(var(--brand-primary-700, 11 127 123) / <alpha-value>)',
+          soft: 'rgb(var(--brand-primary-50, 230 246 245) / <alpha-value>)',
+        },
         navy: '#12263F',
         slate: '#475569',
         muted: '#64748B',
