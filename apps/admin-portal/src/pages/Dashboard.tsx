@@ -24,6 +24,7 @@ import {
   SlidersHorizontal,
   Users,
 } from "lucide-react";
+import { api } from "@/services/api";
 
 interface Stat {
   title: string;
@@ -32,12 +33,54 @@ interface Stat {
   changeType?: "positive" | "negative" | "neutral";
 }
 
-const activityData = [12, 19, 15, 25, 22, 30, 28];
-const activityLabels = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
 const statIcons = [Users, CalendarDays, Clock, DollarSign];
+
+const formatCurrency = (value: number) => {
+  const amount = Number(value) || 0;
+  return `$${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+};
+
+const toDateKey = (value?: string | Date) => {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const displayDate = (value?: string) => {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const lastSevenDays = () => {
+  const today = new Date();
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - (6 - index),
+    );
+    return {
+      key: toDateKey(date),
+      label: date.toLocaleDateString("en-US", { weekday: "short" }),
+    };
+  });
+};
 
 export default function Dashboard() {
   const [stats, setStats] = useState<Stat[]>([]);
+  const [chartData, setChartData] = useState<{ label: string; value: number }[]>(
+    [],
+  );
   const [recentPatients, setRecentPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -48,16 +91,96 @@ export default function Dashboard() {
 
   const loadStats = async () => {
     try {
-      // Mock data - in production this comes from API
-      const mockStats: Stat[] = [
-        { title: "Total Patients", value: "1,247", change: "+12 from last week", changeType: "positive" },
-        { title: "Today's Appointments", value: "34", change: "+5 from yesterday", changeType: "positive" },
-        { title: "Pending Consultations", value: "8", change: "-2 from yesterday", changeType: "negative" },
-        { title: "Revenue Today", value: "$4,850", change: "+12% from last week", changeType: "positive" },
-      ];
-      setStats(mockStats);
+      const [
+        patientsRes,
+        appointmentsRes,
+        consultationsRes,
+        billsRes,
+        admissionsRes,
+      ] = await Promise.all([
+        api.get<any>("/patients/"),
+        api.get<any>("/appointments/"),
+        api.get<any>("/consultations/"),
+        api.get<any>("/billing/bills/"),
+        api.get<any>("/admissions/"),
+      ]);
+
+      const patients = Array.isArray(patientsRes)
+        ? patientsRes
+        : patientsRes.patients ?? [];
+      const appointments = appointmentsRes.appointments ?? [];
+      const consultations = consultationsRes.consultations ?? [];
+      const bills = billsRes.bills ?? [];
+      const admissions = admissionsRes.admissions ?? [];
+
+      const todayKey = toDateKey(new Date());
+      const totalPatients = patientsRes.total ?? patients.length;
+      const todaysAppointments = appointments.filter(
+        (appointment: any) => appointment.appointment_date === todayKey,
+      ).length;
+      const pendingConsultations =
+        consultationsRes.total ?? consultations.length;
+      const revenueToday = bills
+        .filter((bill: any) => toDateKey(bill.created_at) === todayKey)
+        .reduce(
+          (sum: number, bill: any) => sum + Number(bill.amount_paid || 0),
+          0,
+        );
+
+      setStats([
+        { title: "Total Patients", value: totalPatients },
+        { title: "Today's Appointments", value: todaysAppointments },
+        { title: "Pending Consultations", value: pendingConsultations },
+        { title: "Revenue Today", value: formatCurrency(revenueToday) },
+      ]);
+
+      const days = lastSevenDays();
+      const counts = new Map<string, number>();
+      days.forEach((day) => counts.set(day.key, 0));
+      patients.forEach((patient: any) => {
+        const key = toDateKey(patient.created_at);
+        if (counts.has(key)) {
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+      });
+      setChartData(
+        days.map((day) => ({
+          label: day.label,
+          value: counts.get(day.key) ?? 0,
+        })),
+      );
+
+      const patientsById = new Map(
+        patients.map((patient: any) => [patient.id, patient]),
+      );
+      const recentAdmissions = [...admissions]
+        .sort((a: any, b: any) => {
+          const aDate = new Date(
+            a.admission_date ?? a.created_at ?? 0,
+          ).getTime();
+          const bDate = new Date(
+            b.admission_date ?? b.created_at ?? 0,
+          ).getTime();
+          return bDate - aDate;
+        })
+        .slice(0, 5)
+        .map((admission: any) => {
+          const patient: any = patientsById.get(admission.patient_id);
+          const name = patient
+            ? `${patient.first_name ?? ""} ${patient.last_name ?? ""}`.trim()
+            : "";
+          return {
+            id: admission.id,
+            name: name || admission.patient_id,
+            uhid: patient?.uhid ?? "-",
+            department: "-",
+            admitted_at: admission.admission_date ?? admission.created_at,
+            status: admission.status,
+          };
+        });
+      setRecentPatients(recentAdmissions);
     } catch (err: any) {
-      setError(err.message || "Failed to load stats");
+      setError(err.message || "Failed to load dashboard stats");
     } finally {
       setLoading(false);
     }
@@ -122,13 +245,7 @@ export default function Dashboard() {
           {loading ? (
             <Skeleton variant="chart" />
           ) : (
-            <LineChart
-              data={activityData.map((value, index) => ({
-                label: activityLabels[index],
-                value,
-              }))}
-              height={260}
-            />
+            <LineChart data={chartData} height={260} />
           )}
         </Card>
 
@@ -209,7 +326,7 @@ export default function Dashboard() {
                         "-"}
                     </TableCell>
                     <TableCell>
-                      {patient.admitted_at || patient.created_at || "-"}
+                      {displayDate(patient.admitted_at || patient.created_at)}
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={patient.status || "unknown"} />
