@@ -10,6 +10,7 @@ from app.services.patient import (
     soft_delete_patient,
 )
 from app.schemas.patient import PatientRegister, PatientOut, PatientUpdate
+from app.services.audit import log_action
 
 router = APIRouter()
 
@@ -32,6 +33,7 @@ def register_patient_endpoint(patient_in: PatientRegister, db: Session = Depends
         patient = register_patient(db, hospital.id, patient_in)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    log_action(db, hospital.id, "create", "patient", patient.id, new_values=patient.model_dump())
     return patient
 
 
@@ -63,6 +65,7 @@ def update_patient_endpoint(patient_id: str, patient_in: PatientUpdate, db: Sess
     patient = update_patient(db, patient_id, hospital.id, patient_in)
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
+    log_action(db, hospital.id, "update", "patient", patient.id, new_values=patient.model_dump())
     return patient
 
 
@@ -74,4 +77,5 @@ def delete_patient_endpoint(patient_id: str, db: Session = Depends(get_db)):
     success = soft_delete_patient(db, patient_id, hospital.id)
     if not success:
         raise HTTPException(status_code=404, detail="Patient not found")
+    log_action(db, hospital.id, "delete", "patient", patient_id, old_values={"id": patient_id})
     return {"message": "Patient soft-deleted"}

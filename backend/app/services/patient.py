@@ -2,8 +2,52 @@ from sqlalchemy.orm import Session
 from app.models.patient import Patient
 from app.models.hospital import Hospital
 from app.models.user import User
+from app.models.admission import Admission
+from app.models.appointment import Appointment
+from app.models.patient_visit import PatientVisit
+from app.models.consultation import Consultation
 from app.schemas.patient import PatientRegister, PatientOut, PatientUpdate
 import uuid
+
+
+def _compute_statuses(db: Session, hospital_id: str, patient_ids: list[str]) -> dict[str, str]:
+    if not patient_ids:
+        return {}
+
+    admitted = {
+        row[0]
+        for row in db.query(Admission.patient_id).filter(
+            Admission.hospital_id == hospital_id,
+            Admission.patient_id.in_(patient_ids),
+            Admission.status == "admitted",
+        ).all()
+    }
+
+    visited: set[str] = set()
+    for model in (Appointment, PatientVisit, Consultation):
+        visited.update(
+            row[0]
+            for row in db.query(model.patient_id).filter(
+                model.hospital_id == hospital_id,
+                model.patient_id.in_(patient_ids),
+            ).all()
+        )
+
+    statuses: dict[str, str] = {}
+    for patient_id in patient_ids:
+        if patient_id in admitted:
+            statuses[patient_id] = "admitted"
+        elif patient_id in visited:
+            statuses[patient_id] = "outpatient"
+        else:
+            statuses[patient_id] = "registered"
+    return statuses
+
+
+def _with_status(db: Session, hospital_id: str, patient: PatientOut) -> PatientOut:
+    statuses = _compute_statuses(db, hospital_id, [patient.id])
+    patient.status = statuses.get(patient.id)
+    return patient
 
 
 def generate_uhid(db: Session, hospital_id: str) -> str:
@@ -40,7 +84,7 @@ def register_patient(db: Session, hospital_id: str, patient_in: PatientRegister)
     db.add(patient)
     db.commit()
     db.refresh(patient)
-    return PatientOut.model_validate(patient)
+    return _with_status(db, hospital_id, PatientOut.model_validate(patient))
 
 
 def get_patient(db: Session, patient_id: str, hospital_id: str) -> PatientOut | None:
@@ -51,7 +95,7 @@ def get_patient(db: Session, patient_id: str, hospital_id: str) -> PatientOut | 
     ).first()
     if not patient:
         return None
-    return PatientOut.model_validate(patient)
+    return _with_status(db, hospital_id, PatientOut.model_validate(patient))
 
 
 def get_patients(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, search: str | None = None):
@@ -69,11 +113,19 @@ def get_patients(db: Session, hospital_id: str, skip: int = 0, limit: int = 50, 
         )
     total = query.count()
     patients = query.offset(skip).limit(limit).all()
-    return [PatientOut.model_validate(p) for p in patients], total
+    patient_outs = [PatientOut.model_validate(p) for p in patients]
+    statuses = _compute_statuses(db, hospital_id, [p.id for p in patient_outs])
+    for patient_out in patient_outs:
+        patient_out.status = statuses.get(patient_out.id)
+    return patient_outs, total
 
 
 def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -> PatientOut | None:
-    patient = get_patient(db, patient_id, hospital_id)
+    patient = db.query(Patient).filter(
+        Patient.id == patient_id,
+        Patient.hospital_id == hospital_id,
+        Patient.deleted_at.is_(None),
+    ).first()
     if not patient:
         return None
 
@@ -82,7 +134,7 @@ def update_patient(db: Session, patient_id: str, hospital_id: str, patient_in) -
 
     db.commit()
     db.refresh(patient)
-    return PatientOut.model_validate(patient)
+    return _with_status(db, hospital_id, PatientOut.model_validate(patient))
 
 
 def soft_delete_patient(db: Session, patient_id: str, hospital_id: str) -> bool:

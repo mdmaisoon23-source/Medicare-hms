@@ -5,13 +5,14 @@ Idempotent: safe to run multiple times.
 import uuid
 from datetime import date, datetime, timezone
 from sqlalchemy.orm import Session
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, func
 from app.db.base import Base
 from app.core.security import get_password_hash
 from app.models.hospital import Hospital
 from app.models.user import User
 from app.models.patient import Patient
 from app.models.doctor import Doctor
+from app.models.department import Department
 from app.models.medicine import Medicine
 from app.models.medicine_batch import MedicineBatch
 from app.models.supplier import Supplier
@@ -146,6 +147,50 @@ def seed():
                 print(f"Created doctor profile for user: {doctor_user_id}")
             else:
                 print("Doctor profile already exists")
+
+        # Create departments - idempotent
+        department_names = [
+            "General Medicine",
+            "Cardiology",
+            "Pediatrics",
+            "Orthopedics",
+            "Emergency",
+            "Laboratory",
+            "Pharmacy",
+        ]
+        doctor_departments = (
+            db.query(Doctor.department)
+            .filter(Doctor.hospital_id == hospital.id, Doctor.department.isnot(None))
+            .distinct()
+            .all()
+        )
+        for (dept_name,) in doctor_departments:
+            if dept_name and dept_name.strip():
+                department_names.append(dept_name.strip())
+
+        seen_departments = set()
+        for name in department_names:
+            key = name.lower()
+            if key in seen_departments:
+                continue
+            seen_departments.add(key)
+
+            existing = db.query(Department).filter(
+                Department.hospital_id == hospital.id,
+                func.lower(Department.name) == key,
+            ).first()
+            if existing:
+                continue
+
+            department = Department(
+                id=str(uuid.uuid4()),
+                hospital_id=hospital.id,
+                name=name,
+                is_active=True,
+            )
+            db.add(department)
+            db.commit()
+            print(f"Created department: {name}")
 
         # Create supplier - idempotent
         existing_supplier = db.query(Supplier).filter(Supplier.name == "MediSupply Distributors").first()

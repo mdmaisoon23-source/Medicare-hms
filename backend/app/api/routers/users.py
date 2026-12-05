@@ -5,6 +5,7 @@ from app.models.user import User
 from app.models.hospital import Hospital
 from app.core.security import get_password_hash
 from app.schemas.user import UserCreate, UserOut, UserUpdate
+from app.services.audit import log_action
 
 router = APIRouter()
 
@@ -39,6 +40,7 @@ def create_user(user_in: UserCreate, db: Session = Depends(get_db)):
     db.add(user)
     db.commit()
     db.refresh(user)
+    log_action(db, hospital.id, "create", "user", user.id, new_values=UserOut.model_validate(user).model_dump())
     return user
 
 

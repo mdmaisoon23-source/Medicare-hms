@@ -19,6 +19,7 @@ from app.models import grn, dispensing, dispensing_item  # noqa: E402
 from app.models import lab_test, lab_order, lab_sample  # noqa: E402
 from app.models import bill, bill_item, payment  # noqa: E402
 from app.models import ward, bed, admission, audit_log  # noqa: E402
+from app.models import department  # noqa: E402
 
 config = context.config
 if config.config_file_name is not None:

@@ -11,6 +11,8 @@ from app.api.routers.billing import router as billing_router
 from app.api.routers.admissions import router as admissions_router
 from app.api.routers.hospitals import router as hospitals_router
 from app.api.routers.users import router as users_router
+from app.api.routers.audit import router as audit_router
+from app.api.routers.department import router as department_router
 
 app = FastAPI(title="MediCare HMS API", version="0.1.0")
 
@@ -32,6 +34,8 @@ app.include_router(pharmacy_router, prefix="/pharmacy", tags=["pharmacy"])
 app.include_router(lab_router, prefix="/lab", tags=["lab"])
 app.include_router(billing_router, prefix="/billing", tags=["billing"])
 app.include_router(admissions_router, prefix="/admissions", tags=["admissions"])
+app.include_router(audit_router, prefix="/audit", tags=["audit"])
+app.include_router(department_router, prefix="/departments", tags=["departments"])
 
 
 @app.get("/health")

@@ -37,6 +37,7 @@ class PatientOut(BaseModel):
     chronic_conditions: Optional[str] = None
     is_active: bool
     created_at: Optional[datetime] = None
+    status: Optional[str] = None
 
     class Config:
         from_attributes = True
