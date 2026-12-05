@@ -1,4 +1,3 @@
-import { DEFAULT_BRANDING } from "@medi-care/types";
 
 export const TENANT_STORAGE_KEY = "hms.tenant";
 export const TENANT_CODE_PATTERN = /^[a-z0-9-]{2,32}$/;
@@ -86,9 +85,7 @@ export function resolveTenant(
   }
 
   const defaultCode =
-    input.defaultCode === undefined
-      ? DEFAULT_BRANDING.hospitalCode
-      : input.defaultCode;
+    input.defaultCode === undefined ? null : input.defaultCode;
 
   return {
     code: validSavedCode(defaultCode),

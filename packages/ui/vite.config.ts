@@ -10,6 +10,10 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "@medi-care/types": path.resolve(__dirname, "../types/src/index.ts"),
+      "@medi-care/api-client": path.resolve(
+        __dirname,
+        "../api-client/src/index.ts"
+      ),
     },
   },
   build: {

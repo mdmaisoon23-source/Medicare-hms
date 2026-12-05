@@ -73,12 +73,12 @@ describe("resolveTenant precedence", () => {
 
   it("uses the default tenant when nothing else is available", () => {
     expect(resolveTenant({})).toEqual({
-      code: "medicare",
+      code: null,
       host: null,
       source: "default",
     });
     expect(resolveTenant({ savedCode: "INVALID!" })).toEqual({
-      code: "medicare",
+      code: null,
       host: null,
       source: "default",
     });

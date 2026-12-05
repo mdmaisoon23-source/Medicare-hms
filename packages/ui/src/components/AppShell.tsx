@@ -11,6 +11,9 @@ import {
   Search,
 } from "lucide-react";
 import { Avatar } from "./Avatar";
+import { BrandLogo } from "../branding/BrandLogo";
+import { isDefaultBranding } from "../branding/defaultBranding";
+import { useBranding } from "../branding/useBranding";
 
 export interface NavItem {
   label: string;
@@ -78,17 +81,31 @@ export function AppShell({
   navItems,
   user,
   onLogout,
-  footerTitle = "MEDICARE CENTRAL",
-  footerSubtitle = "Main hospital campus",
+  footerTitle,
+  footerSubtitle,
   children,
   className,
 }: AppShellProps) {
+  const branding = useBranding();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const displayName =
     user?.full_name || user?.name || user?.email || "User";
+  const appName = branding.appName;
+  const tagline = branding.tagline ?? "Hospital Management";
+  const resolvedFooterTitle =
+    footerTitle ??
+    (isDefaultBranding(branding)
+      ? "MEDICARE CENTRAL"
+      : branding.shortName.toUpperCase());
+  const resolvedFooterSubtitle =
+    footerSubtitle ??
+    branding.footerText ??
+    (isDefaultBranding(branding)
+      ? "Main hospital campus"
+      : branding.tagline ?? "Hospital Management");
   const role = user?.role || roleLabel;
   const currentPage = getCurrentPage(pathname, navItems);
   const today = new Intl.DateTimeFormat("en-GB", {
@@ -131,15 +148,22 @@ export function AppShell({
             .filter(Boolean)
             .join(" ")}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
-            <Plus className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
-          </div>
+          <BrandLogo
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm"
+            defaultMark={
+              <Plus
+                className="h-5 w-5"
+                strokeWidth={3}
+                aria-hidden="true"
+              />
+            }
+          />
           <div className={collapsed ? "min-w-0 lg:hidden" : "min-w-0"}>
             <p className="truncate text-base font-bold leading-tight text-navy">
-              MediCare HMS
+              {appName}
             </p>
             <p className="truncate text-[10px] font-semibold uppercase leading-tight tracking-[0.16em] text-muted">
-              Hospital Management
+              {tagline}
             </p>
           </div>
         </div>
@@ -205,10 +229,10 @@ export function AppShell({
               .join(" ")}
           >
             <p className="truncate text-xs font-semibold text-navy">
-              {footerTitle}
+              {resolvedFooterTitle}
             </p>
             <p className="mt-0.5 truncate text-[11px] text-muted">
-              {footerSubtitle}
+              {resolvedFooterSubtitle}
             </p>
           </div>
           <button

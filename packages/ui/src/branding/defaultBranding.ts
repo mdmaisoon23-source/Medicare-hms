@@ -13,3 +13,11 @@ export type {
   BrandingConfig,
   BrandingFull,
 } from "@medi-care/types";
+
+import { DEFAULT_BRANDING as DEFAULT } from "@medi-care/types";
+import type { BrandingConfig } from "@medi-care/types";
+
+/** True when a config represents the built-in first customer. */
+export function isDefaultBranding(branding: BrandingConfig): boolean {
+  return branding.appName === DEFAULT.appName;
+}

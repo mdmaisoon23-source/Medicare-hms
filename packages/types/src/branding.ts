@@ -72,7 +72,8 @@ export const DEFAULT_BRANDING: BrandingConfig = {
   footerText: null,
   supportEmail: null,
   supportPhone: null,
-  colors: { ...DEFAULT_BRANDING_COLORS },
+  // Null keeps every portal's own palette through the Tailwind var() fallback.
+  colors: { primary: null, secondary: null },
   assets: {
     logoUrl: null,
     logoDarkUrl: null,

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Plus } from "lucide-react";
-import { Button, Checkbox, Input } from "@medi-care/ui";
+import { BrandLogo, Button, Checkbox, Input, useBranding } from "@medi-care/ui";
 
 interface SignInProps {
   onLogin?: (user: { role: string; email: string; name: string }) => void;
@@ -10,6 +10,7 @@ interface SignInProps {
 }
 
 export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
+  const branding = useBranding();
   const [error, setError] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -80,13 +81,26 @@ export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
     void handleLogin({ email, password });
   };
 
+  const appName = branding.appName;
+  const tagline = branding.tagline ?? "Hospital Management";
+  const footerText =
+    branding.footerText ?? "Medicare Central / Hospital Operations";
+  const asideStyle: React.CSSProperties = branding.assets.loginArtUrl
+    ? {
+        backgroundImage: `linear-gradient(135deg, rgba(18, 38, 63, 0.88), rgba(11, 127, 123, 0.82)), url("${branding.assets.loginArtUrl}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }
+    : {
+        backgroundImage:
+          "linear-gradient(135deg, #12263F 0%, #0B7F7B 100%)",
+      };
+
   return (
     <div className="flex min-h-screen bg-white">
       <aside
         className="relative hidden w-[40%] min-w-[420px] flex-col overflow-hidden p-8 lg:flex xl:p-10"
-        style={{
-          backgroundImage: "linear-gradient(135deg, #12263F 0%, #0B7F7B 100%)",
-        }}
+        style={asideStyle}
       >
         <div
           aria-hidden="true"
@@ -102,13 +116,21 @@ export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
         />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/20">
-            <Plus className="h-5 w-5 text-white" strokeWidth={3} aria-hidden="true" />
-          </div>
+          <BrandLogo
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/20"
+            monogramClassName="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-white shadow-sm"
+            defaultMark={
+              <Plus
+                className="h-5 w-5 text-white"
+                strokeWidth={3}
+                aria-hidden="true"
+              />
+            }
+          />
           <div>
-            <p className="text-lg font-bold leading-tight text-white">MediCare HMS</p>
+            <p className="text-lg font-bold leading-tight text-white">{appName}</p>
             <p className="text-[10px] font-semibold uppercase leading-tight tracking-[0.2em] text-white/60">
-              Hospital Management
+              {tagline}
             </p>
           </div>
         </div>
@@ -176,7 +198,7 @@ export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
             </svg>
           </div>
           <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
-            Medicare Central / Hospital Operations
+            {footerText}
           </p>
         </div>
       </aside>
@@ -184,13 +206,21 @@ export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
       <main className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
         <div className="w-full max-w-md">
           <div className="mb-10 flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
-              <Plus className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
-            </div>
+            <BrandLogo
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm"
+              monogramClassName="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-white shadow-sm"
+              defaultMark={
+                <Plus
+                  className="h-5 w-5"
+                  strokeWidth={3}
+                  aria-hidden="true"
+                />
+              }
+            />
             <div>
-              <p className="text-lg font-bold leading-tight text-navy">MediCare HMS</p>
+              <p className="text-lg font-bold leading-tight text-navy">{appName}</p>
               <p className="text-[10px] font-semibold uppercase leading-tight tracking-[0.2em] text-muted">
-                Hospital Management
+                {tagline}
               </p>
             </div>
           </div>
@@ -199,7 +229,7 @@ export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
             Secure access
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-navy">
-            Sign in to MediCare
+            Sign in to {branding.shortName}
           </h2>
           <p className="mt-2 text-sm text-muted">
             Use your hospital or patient account to continue.
@@ -291,7 +321,20 @@ export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
           </div>
 
           <p className="mt-6 text-center text-sm text-muted">
-            Need access? Contact your hospital administrator.
+            {branding.supportEmail ? (
+              <>
+                Need access? Contact{" "}
+                <a
+                  href={`mailto:${branding.supportEmail}`}
+                  className="font-semibold text-primary-dark transition-colors hover:text-primary"
+                >
+                  {branding.supportEmail}
+                </a>
+                .
+              </>
+            ) : (
+              "Need access? Contact your hospital administrator."
+            )}
           </p>
         </div>
       </main>

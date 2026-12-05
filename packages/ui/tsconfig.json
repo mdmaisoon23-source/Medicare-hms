@@ -25,6 +25,9 @@
     "paths": {
       "@medi-care/types": [
         "../types/src/index.ts"
+      ],
+      "@medi-care/api-client": [
+        "../api-client/src/index.ts"
       ]
     }
   },
