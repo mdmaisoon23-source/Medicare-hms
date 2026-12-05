@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Avatar,
   Button,
@@ -41,6 +41,7 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 const tabs = ["Overview", "Visits & admissions", "Documents", "Billing", "Activity"];
 
 export default function PatientProfile() {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [patient, setPatient] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -104,7 +105,7 @@ export default function PatientProfile() {
             title="Patient not found"
             description="The patient you're looking for doesn't exist or may have been removed."
             action={
-              <Button variant="secondary">
+              <Button variant="secondary" onClick={() => navigate("/patients")}>
                 Back to patients
               </Button>
             }
@@ -163,8 +164,9 @@ export default function PatientProfile() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="secondary">Back to patients</Button>
-            <Button variant="primary">Edit patient</Button>
+            <Button variant="secondary" onClick={() => navigate("/patients")}>
+              Back to patients
+            </Button>
           </div>
         </div>
       </Card>

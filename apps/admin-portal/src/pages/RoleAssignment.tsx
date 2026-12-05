@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import {
+  Alert,
   Button,
   Select,
   Card,
@@ -21,7 +22,9 @@ import { api } from "@/services/api";
 export default function RoleAssignment() {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     loadUsers();
@@ -38,12 +41,24 @@ export default function RoleAssignment() {
     }
   };
 
-  const updateRole = async (userId: string, newRole: string) => {
+  const updateRole = (userId: string, newRole: string) => {
+    setUsers(users.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
+  };
+
+  const saveRoles = async () => {
+    if (users.length === 0) return;
+    setSaving(true);
+    setError("");
+    setMessage("");
     try {
-      await api.patch(`/users/${userId}`, { role: newRole });
-      setUsers(users.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
+      await Promise.all(
+        users.map((u) => api.patch(`/users/${u.id}`, { role: u.role })),
+      );
+      setMessage("Role assignments saved successfully!");
     } catch (err: any) {
-      setError(err.message || "Failed to update role");
+      setError(err.message || "Failed to update roles");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -54,7 +69,15 @@ export default function RoleAssignment() {
       <PageHeader
         title="Role assignment"
         subtitle="Control which hospital records and actions staff can access."
-        actions={<Button variant="primary">Save role assignment</Button>}
+        actions={
+          <Button
+            variant="primary"
+            onClick={saveRoles}
+            isLoading={saving}
+          >
+            Save role assignment
+          </Button>
+        }
       />
 
       {error && (
@@ -63,6 +86,10 @@ export default function RoleAssignment() {
           title="Unable to load role assignments"
           onRetry={loadUsers}
         />
+      )}
+
+      {message && (
+        <Alert variant="success" description={message} />
       )}
 
       <Card

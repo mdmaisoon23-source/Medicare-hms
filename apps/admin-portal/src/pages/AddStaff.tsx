@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -13,11 +14,12 @@ import { ArrowLeft, Plus } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function AddStaff() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     email: "",
     password: "",
     full_name: "",
-    role: "member",
+    role: "receptionist",
     phone: "",
     organization_id: "",
   });
@@ -41,9 +43,13 @@ export default function AddStaff() {
     setError("");
     setMessage("");
     try {
-      const res = await api.post<any>("/users/", form);
+      const { organization_id, ...rest } = form;
+      const payload = organization_id
+        ? { ...rest, organization_id }
+        : rest;
+      await api.post<any>("/users/", payload);
       setMessage("Staff member created successfully!");
-      setForm({ email: "", password: "", full_name: "", role: "member", phone: "", organization_id: "" });
+      setForm({ email: "", password: "", full_name: "", role: "receptionist", phone: "", organization_id: "" });
     } catch (err: any) {
       setError(err.message || "Failed to create staff");
     } finally {
@@ -57,7 +63,7 @@ export default function AddStaff() {
         title="Add staff"
         subtitle="Create a staff account and assign appropriate access."
         actions={
-          <Button variant="secondary">
+          <Button variant="secondary" onClick={() => navigate("/staff")}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to staff
           </Button>
@@ -184,7 +190,11 @@ export default function AddStaff() {
           </section>
 
           <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate("/staff")}
+            >
               Cancel
             </Button>
             <Button type="submit" variant="primary" isLoading={loading}>

@@ -4,6 +4,7 @@ import Layout from "@/components/layout/Layout";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import PatientsList from "@/pages/PatientsList";
+import RegisterPatient from "@/pages/RegisterPatient";
 import PatientProfile from "@/pages/PatientProfile";
 import StaffManagement from "@/pages/StaffManagement";
 import AddStaff from "@/pages/AddStaff";
@@ -33,6 +34,7 @@ function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="patients" element={<RoleGuard><PatientsList /></RoleGuard>} />
+            <Route path="patients/new" element={<RoleGuard><RegisterPatient /></RoleGuard>} />
             <Route path="patients/:id" element={<RoleGuard><PatientProfile /></RoleGuard>} />
             <Route path="staff" element={<RoleGuard><StaffManagement /></RoleGuard>} />
             <Route path="staff/add" element={<RoleGuard><AddStaff /></RoleGuard>} />

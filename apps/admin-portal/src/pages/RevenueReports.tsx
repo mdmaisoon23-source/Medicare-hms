@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import {
   CircleDollarSign,
-  FileDown,
-  FileSpreadsheet,
   Receipt,
   UserMinus,
   Users,
@@ -14,7 +12,6 @@ import {
   BarChart,
   ErrorAlert,
   Skeleton,
-  Button,
   Select,
 } from "@medi-care/ui";
 import { api } from "@/services/api";
@@ -52,18 +49,6 @@ export default function RevenueReports() {
       <PageHeader
         title="Reports"
         subtitle="Explore hospital performance and export filtered reports."
-        actions={
-          <>
-            <Button type="button" variant="secondary">
-              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-              Export CSV
-            </Button>
-            <Button type="button" variant="primary">
-              <FileDown className="h-4 w-4" aria-hidden="true" />
-              Export PDF
-            </Button>
-          </>
-        }
       />
 
       <Card
@@ -101,14 +86,6 @@ export default function RevenueReports() {
               <option>Department performance</option>
               <option>Outstanding balances</option>
             </Select>
-          </div>
-          <div className="mb-4 flex flex-wrap gap-2">
-            <Button type="button" variant="secondary">
-              Reset filters
-            </Button>
-            <Button type="button" variant="primary">
-              Apply filters
-            </Button>
           </div>
         </div>
       </Card>

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import {
-  Button,
   Card,
   EmptyState,
   ErrorAlert,
@@ -20,8 +19,6 @@ import {
   Clock,
   DollarSign,
   MoreHorizontal,
-  Search,
-  SlidersHorizontal,
   Users,
 } from "lucide-react";
 import { api } from "@/services/api";
@@ -236,9 +233,6 @@ export default function Dashboard() {
                   Activity over the last 7 days
                 </p>
               </div>
-              <Button variant="outline" size="sm">
-                Last 7 days
-              </Button>
             </div>
           }
         >
@@ -269,16 +263,6 @@ export default function Dashboard() {
         header={
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-semibold text-navy">Recent admissions</h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm">
-                <Search className="h-4 w-4" aria-hidden="true" />
-                Search records
-              </Button>
-              <Button variant="outline" size="sm">
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                Filters
-              </Button>
-            </div>
           </div>
         }
       >

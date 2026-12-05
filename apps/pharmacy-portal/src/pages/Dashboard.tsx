@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  Button,
   Card,
   EmptyState,
   ErrorAlert,
@@ -19,8 +18,6 @@ import {
   CalendarClock,
   CircleAlert,
   Pill,
-  Search,
-  SlidersHorizontal,
 } from "lucide-react";
 import { api } from "@/services/api";
 
@@ -178,16 +175,6 @@ export default function Dashboard() {
               <p className="mt-0.5 text-sm text-muted">
                 Prescriptions waiting to be dispensed
               </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="secondary" size="sm">
-                <Search className="h-4 w-4" aria-hidden="true" />
-                Search records
-              </Button>
-              <Button type="button" variant="secondary" size="sm">
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                Filters
-              </Button>
             </div>
           </div>
         }

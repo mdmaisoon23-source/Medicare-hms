@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Button,
   Card,
@@ -49,6 +50,7 @@ function formatStatus(value: string) {
 }
 
 export default function PatientsList() {
+  const navigate = useNavigate();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -99,7 +101,7 @@ export default function PatientsList() {
         title="Patients list"
         subtitle="Find and manage patient records across your hospital."
         actions={
-          <Button variant="primary">
+          <Button variant="primary" onClick={() => navigate("/patients/new")}>
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             Register patient
           </Button>
@@ -220,7 +222,11 @@ export default function PatientsList() {
                     <StatusBadge status={p.status || "unknown"} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="quiet" size="sm">
+                    <Button
+                      variant="quiet"
+                      size="sm"
+                      onClick={() => navigate(`/patients/${p.id}`)}
+                    >
                       View profile
                     </Button>
                   </TableCell>

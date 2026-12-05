@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Download, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import {
   PageHeader,
   Card,
@@ -12,7 +12,6 @@ import {
   ErrorAlert,
   Skeleton,
   Pagination,
-  Button,
   Input,
   Select,
   Alert,
@@ -65,12 +64,6 @@ export default function AuditLog() {
       <PageHeader
         title="Audit log"
         subtitle="Track who viewed or changed each record, and when."
-        actions={
-          <Button type="button" variant="secondary">
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Export audit log
-          </Button>
-        }
       />
 
       <Card

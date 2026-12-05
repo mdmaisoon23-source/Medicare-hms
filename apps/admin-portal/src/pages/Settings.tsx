@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import {
   PageHeader,
   Card,
@@ -173,14 +172,9 @@ export default function Settings() {
                   For all staff accessing patient information.
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="shrink-0"
-              >
+              <span className="shrink-0 text-sm font-medium text-navy">
                 Enabled
-              </Button>
+              </span>
             </div>
             <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -191,15 +185,9 @@ export default function Settings() {
                   Sign out inactive staff automatically.
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="shrink-0"
-              >
+              <span className="shrink-0 text-sm font-medium text-navy">
                 15 minutes
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </Button>
+              </span>
             </div>
             <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -210,14 +198,9 @@ export default function Settings() {
                   Notify administrators about role and security changes.
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="shrink-0"
-              >
+              <span className="shrink-0 text-sm font-medium text-navy">
                 Enabled
-              </Button>
+              </span>
             </div>
           </div>
         </Card>

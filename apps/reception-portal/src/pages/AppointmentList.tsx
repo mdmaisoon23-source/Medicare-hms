@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import {
   Button,
   Card,
@@ -12,6 +13,7 @@ import {
 import { CalendarPlus, Plus } from "lucide-react";
 
 export default function AppointmentList() {
+  const navigate = useNavigate();
   return (
     <div className="space-y-6">
       <PageHeader
@@ -52,7 +54,11 @@ export default function AppointmentList() {
                     description="Book an appointment to see it listed here."
                     icon={<CalendarPlus className="h-6 w-6" aria-hidden="true" />}
                     action={
-                      <Button type="button" variant="primary">
+                      <Button
+                        type="button"
+                        variant="primary"
+                        onClick={() => navigate("/appointments")}
+                      >
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         New appointment
                       </Button>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -12,6 +13,7 @@ import { ArrowLeft, Lock } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function PatientRegistration() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     first_name: "", last_name: "", phone: "", email: "",
     date_of_birth: "", gender: "", blood_group: "",
@@ -42,7 +44,10 @@ export default function PatientRegistration() {
         title="Patient registration"
         subtitle="Create a patient record and capture essential contact details."
         actions={
-          <Button variant="secondary">
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/patients/list")}
+          >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to directory
           </Button>
@@ -68,7 +73,11 @@ export default function PatientRegistration() {
                 A unique UHID is generated when this record is saved.
               </p>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Button type="button" variant="secondary">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => navigate("/patients/list")}
+                >
                   Cancel
                 </Button>
                 <Button type="submit" variant="primary" isLoading={loading}>

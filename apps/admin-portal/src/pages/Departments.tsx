@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Button,
   Input,
@@ -23,6 +23,15 @@ export default function Departments() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [newDept, setNewDept] = useState("");
+  const addDepartmentInputRef = useRef<HTMLInputElement>(null);
+
+  const focusAddDepartment = () => {
+    addDepartmentInputRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    addDepartmentInputRef.current?.focus();
+  };
 
   useEffect(() => {
     loadDepartments();
@@ -57,7 +66,7 @@ export default function Departments() {
         title="Departments"
         subtitle="Organise clinical teams and department leadership."
         actions={
-          <Button variant="primary">
+          <Button variant="primary" onClick={focusAddDepartment}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add department
           </Button>
@@ -126,6 +135,7 @@ export default function Departments() {
         >
           <div className="w-full sm:max-w-sm">
             <Input
+              ref={addDepartmentInputRef}
               value={newDept}
               onChange={(e) => setNewDept(e.target.value)}
               placeholder="New department name"
@@ -146,7 +156,7 @@ export default function Departments() {
             description="Add a department to organise clinical teams and leadership."
             icon={<Building2 className="h-6 w-6" aria-hidden="true" />}
             action={
-              <Button variant="outline">
+              <Button variant="outline" onClick={focusAddDepartment}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add department
               </Button>

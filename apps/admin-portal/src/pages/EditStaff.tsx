@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -15,6 +15,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function EditStaff() {
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [form, setForm] = useState({
     email: "",
@@ -75,7 +76,7 @@ export default function EditStaff() {
   ];
 
   const headerActions = (
-    <Button variant="secondary">
+    <Button variant="secondary" onClick={() => navigate("/staff")}>
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       Back to staff
     </Button>
@@ -220,7 +221,11 @@ export default function EditStaff() {
           </section>
 
           <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate("/staff")}
+            >
               Cancel
             </Button>
             <Button type="submit" variant="primary" isLoading={saving}>

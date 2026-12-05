@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Badge,
   Button,
@@ -20,6 +21,7 @@ import { Building2, Plus, UserCheck, Users } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function StaffManagement() {
+  const navigate = useNavigate();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,11 +54,14 @@ export default function StaffManagement() {
         subtitle="Manage hospital staff, departments and access."
         actions={
           <>
-            <Button variant="secondary">
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/departments")}
+            >
               <Building2 className="h-4 w-4" aria-hidden="true" />
               Departments
             </Button>
-            <Button variant="primary">
+            <Button variant="primary" onClick={() => navigate("/staff/add")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add staff
             </Button>
@@ -147,7 +152,11 @@ export default function StaffManagement() {
                     {u.last_active || u.last_login || "-"}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="quiet" size="sm">
+                    <Button
+                      variant="quiet"
+                      size="sm"
+                      onClick={() => navigate(`/staff/edit/${u.id}`)}
+                    >
                       Edit staff
                     </Button>
                   </TableCell>

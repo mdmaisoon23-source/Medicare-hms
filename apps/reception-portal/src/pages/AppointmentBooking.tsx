@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Alert,
   Button,
@@ -13,6 +14,7 @@ import { Plus } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function AppointmentBooking() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     patient_id: "", doctor_id: "", appointment_date: "",
     appointment_type: "booked", reason: ""
@@ -41,16 +43,14 @@ export default function AppointmentBooking() {
         title="Appointments"
         subtitle="Manage doctor schedules, bookings and walk-in visits."
         actions={
-          <>
-            <Button type="button" variant="secondary">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add walk-in
-            </Button>
-            <Button type="button" variant="primary">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              New appointment
-            </Button>
-          </>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={() => navigate("/appointments")}
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New appointment
+          </Button>
         }
       />
 

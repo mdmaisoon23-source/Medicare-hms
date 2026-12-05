@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Button,
   Card,
@@ -31,6 +32,7 @@ function formatDate(value?: string) {
 }
 
 export default function PatientList() {
+  const navigate = useNavigate();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,7 +61,7 @@ export default function PatientList() {
         title="Patient directory"
         subtitle="Find patient records and manage registration details."
         actions={
-          <Button variant="primary">
+          <Button variant="primary" onClick={() => navigate("/patients")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Register patient
           </Button>
@@ -116,7 +118,7 @@ export default function PatientList() {
             title="No patients yet"
             description="No patients found. Register a new patient to get started."
             action={
-              <Button variant="primary">
+              <Button variant="primary" onClick={() => navigate("/patients")}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Register patient
               </Button>

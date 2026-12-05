@@ -1,5 +1,4 @@
 import {
-  Button,
   Card,
   EmptyState,
   Input,
@@ -15,8 +14,6 @@ import {
 import {
   BarChart3,
   FileText,
-  Plus,
-  Printer,
   Receipt,
   ReceiptText,
   Wallet,
@@ -28,12 +25,6 @@ export default function BillingDesk() {
       <PageHeader
         title="Billing desk"
         subtitle="Collect payments, track invoices and print receipts."
-        actions={
-          <Button variant="primary">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Record payment
-          </Button>
-        }
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -85,9 +76,6 @@ export default function BillingDesk() {
                   Collections over the last 7 days
                 </p>
               </div>
-              <Button variant="secondary" size="sm">
-                Last 7 days
-              </Button>
             </div>
           }
         >
@@ -104,10 +92,6 @@ export default function BillingDesk() {
               <h2 className="text-lg font-semibold text-navy">
                 Receipt preview
               </h2>
-              <Button variant="secondary" size="sm">
-                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                Print receipt
-              </Button>
             </div>
           }
         >
@@ -124,9 +108,6 @@ export default function BillingDesk() {
         header={
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-navy">Recent invoices</h2>
-            <Button variant="secondary" size="sm">
-              All invoices
-            </Button>
           </div>
         }
       >

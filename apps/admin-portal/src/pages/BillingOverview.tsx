@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import {
   AlertCircle,
   Clock,
-  Download,
-  Plus,
   Receipt,
   Wallet,
 } from "lucide-react";
@@ -21,7 +19,6 @@ import {
   ErrorAlert,
   Skeleton,
   Pagination,
-  Button,
   Select,
 } from "@medi-care/ui";
 import { api } from "@/services/api";
@@ -80,18 +77,6 @@ export default function BillingOverview() {
       <PageHeader
         title="Billing overview"
         subtitle="Monitor collections, outstanding balances and invoices."
-        actions={
-          <>
-            <Button type="button" variant="secondary">
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Export summary
-            </Button>
-            <Button type="button" variant="primary">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Create invoice
-            </Button>
-          </>
-        }
       />
 
       <div className="-mb-4 flex flex-wrap items-center gap-3">
@@ -190,7 +175,6 @@ export default function BillingOverview() {
                 <TableHead>Amount</TableHead>
                 <TableHead>Paid</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
             <tbody>
@@ -217,11 +201,6 @@ export default function BillingOverview() {
                         b.status === "partial" ? "partially paid" : b.status
                       }
                     />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button type="button" variant="quiet" size="sm">
-                      View invoice
-                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
