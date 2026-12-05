@@ -13,6 +13,18 @@ class Hospital(Base):
     phone: Mapped[str | None] = mapped_column(sa.String(20), nullable=True)
     email: Mapped[str | None] = mapped_column(sa.String(255), nullable=True)
     is_active: Mapped[bool] = mapped_column(sa.Boolean, default=True, nullable=False)
+    is_default: Mapped[bool] = mapped_column(
+        sa.Boolean,
+        default=False,
+        server_default=sa.false(),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(
+        sa.String(16),
+        default="active",
+        server_default=sa.text("'active'"),
+        nullable=False,
+    )
     created_at: Mapped[sa.DateTime] = mapped_column(sa.DateTime(timezone=True), server_default=sa.func.now())
     updated_at: Mapped[sa.DateTime | None] = mapped_column(sa.DateTime(timezone=True), onupdate=sa.func.now())
     deleted_at: Mapped[sa.DateTime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)

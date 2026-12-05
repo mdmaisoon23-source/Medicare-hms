@@ -2,17 +2,21 @@
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 from app.db.base import Base
-from app.db.session import engine
 from app.models.hospital import Hospital
 from app.models.user import User
 from app.services.auth import register_user, authenticate_user, create_token_for_user, get_user_out
 from app.schemas.auth import UserRegister
 from app.core.security import get_password_hash, verify_password
 
-SQLALCHEMY_DATABASE_URL = "postgresql+psycopg2://medicare:medicare@localhost:5432/medicare_hms_test"
+SQLALCHEMY_DATABASE_URL = "sqlite://"
 
-engine_test = create_engine(SQLALCHEMY_DATABASE_URL)
+engine_test = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    poolclass=StaticPool,
+    connect_args={"check_same_thread": False},
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine_test)
 
 

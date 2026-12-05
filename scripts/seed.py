@@ -7,8 +7,12 @@ from datetime import date, datetime, timezone
 from sqlalchemy.orm import Session
 from sqlalchemy import create_engine, func
 from app.db.base import Base
+from app.db.ensure_schema import ensure_schema
 from app.core.security import get_password_hash
 from app.models.hospital import Hospital
+from app.models.hospital_branding import HospitalBranding
+from app.models.branding_asset import BrandingAsset
+from app.models.hospital_domain import HospitalDomain
 from app.models.user import User
 from app.models.patient import Patient
 from app.models.doctor import Doctor
@@ -44,6 +48,7 @@ engine = create_engine(DATABASE_URL)
 
 def seed():
     Base.metadata.create_all(bind=engine)
+    ensure_schema(engine)
     db = Session(engine)
 
     try:
@@ -64,7 +69,38 @@ def seed():
         else:
             print(f"Hospital already exists: {hospital.name} ({hospital.code})")
 
-        # Create users (one per role) - idempotent
+        # White-label defaults: the original hospital is the fallback tenant.
+        has_default = (
+            db.query(Hospital)
+            .filter(Hospital.is_default.is_(True))
+            .first()
+        )
+        if not has_default:
+            hospital.is_default = True
+        hospital.status = "active"
+        db.commit()
+
+        branding = (
+            db.query(HospitalBranding)
+            .filter(HospitalBranding.hospital_id == hospital.id)
+            .first()
+        )
+        if not branding:
+            branding = HospitalBranding(
+                id=str(uuid.uuid4()),
+                hospital_id=hospital.id,
+                app_name="MediCare HMS",
+                short_name="MediCare",
+                footer_text="Main hospital campus",
+                primary_color=None,
+                secondary_color=None,
+                version=1,
+            )
+            db.add(branding)
+            db.commit()
+            print("Created branding for: MediCare HMS")
+        else:
+            print("Branding already exists")
         roles = [
             ("admin", "admin@medicare.com", "Admin123!", "System Administrator"),
             ("receptionist", "reception@medicare.com", "Reception123!", "Front Desk Receptionist"),
