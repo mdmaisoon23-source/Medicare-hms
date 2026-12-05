@@ -16,6 +16,8 @@ class UserOut(BaseModel):
     full_name: str
     role: str
     hospital_id: str
+    phone: Optional[str] = None
+    is_active: Optional[bool] = None
 
     class Config:
         from_attributes = True

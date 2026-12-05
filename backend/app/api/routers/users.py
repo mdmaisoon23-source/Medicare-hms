@@ -9,6 +9,16 @@ from app.services.audit import log_action
 
 router = APIRouter()
 
+VALID_ROLES = {
+    "admin",
+    "receptionist",
+    "doctor",
+    "nurse",
+    "pharmacist",
+    "lab_technician",
+    "patient",
+}
+
 
 def get_db():
     db = SessionLocal()
@@ -57,4 +67,38 @@ def get_user(user_id: str, db: Session = Depends(get_db)):
     ).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+@router.patch("/{user_id}", response_model=UserOut)
+def update_user(user_id: str, user_in: UserUpdate, db: Session = Depends(get_db)):
+    user = db.query(User).filter(
+        User.id == user_id,
+        User.deleted_at.is_(None),
+    ).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    updates = user_in.model_dump(exclude_unset=True)
+    if "role" in updates and updates["role"] not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail="Invalid role")
+
+    if "email" in updates and updates["email"] != user.email:
+        existing = db.query(User).filter(
+            User.email == updates["email"],
+            User.id != user.id,
+        ).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="Email already registered")
+
+    old_values = UserOut.model_validate(user).model_dump()
+
+    for field, value in updates.items():
+        setattr(user, field, value)
+
+    db.commit()
+    db.refresh(user)
+
+    new_values = UserOut.model_validate(user).model_dump()
+    log_action(db, user.hospital_id, "update", "user", user.id, old_values=old_values, new_values=new_values)
     return user

@@ -259,3 +259,51 @@ def test_patient_status_transitions(client, db):
     response = client.get("/patients/")
     assert response.status_code == 200
     assert response.json()["patients"][0]["status"] == "outpatient"
+
+
+def test_patch_user_updates_name_and_email(client, db):
+    _create_user(db, user_id="user-1", email="doctor@test.com")
+
+    response = client.patch(
+        "/users/user-1",
+        json={"full_name": "Dr. Updated", "email": "updated@test.com"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["full_name"] == "Dr. Updated"
+    assert body["email"] == "updated@test.com"
+    assert body["role"] == "doctor"
+
+
+def test_patch_user_rejects_duplicate_email(client, db):
+    _create_user(db, user_id="user-1", email="doctor@test.com")
+    _create_user(db, user_id="user-2", email="other@test.com")
+
+    response = client.patch("/users/user-1", json={"email": "other@test.com"})
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Email already registered"
+
+
+def test_patch_user_rejects_invalid_role(client, db):
+    _create_user(db, user_id="user-1", email="doctor@test.com")
+
+    response = client.patch("/users/user-1", json={"role": "superadmin"})
+    assert response.status_code == 400
+
+
+def test_patch_user_unknown_id_returns_404(client, db):
+    response = client.patch("/users/does-not-exist", json={"full_name": "Nobody"})
+    assert response.status_code == 404
+
+
+def test_patch_user_ignores_extra_fields(client, db):
+    _create_user(db, user_id="user-1", email="doctor@test.com")
+
+    response = client.patch(
+        "/users/user-1",
+        json={"full_name": "Dr. Extra", "organization_id": "org-123"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["full_name"] == "Dr. Extra"
+    assert "organization_id" not in body
