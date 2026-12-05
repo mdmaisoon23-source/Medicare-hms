@@ -57,33 +57,6 @@ export default function Settings() {
       {error && <ErrorAlert message={error} />}
       {message && <Alert variant="success" description={message} />}
 
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-border bg-page p-1">
-        <button
-          type="button"
-          className="rounded-[10px] bg-white px-3 py-1.5 text-sm font-semibold text-primary-dark shadow-soft"
-        >
-          General
-        </button>
-        <button
-          type="button"
-          className="rounded-[10px] px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-navy"
-        >
-          Security &amp; access
-        </button>
-        <button
-          type="button"
-          className="rounded-[10px] px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-navy"
-        >
-          Notifications
-        </button>
-        <button
-          type="button"
-          className="rounded-[10px] px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-navy"
-        >
-          Billing preferences
-        </button>
-      </div>
-
       <form
         id="hospital-settings-form"
         onSubmit={handleSubmit}

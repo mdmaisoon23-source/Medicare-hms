@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Card,
   EmptyState,
@@ -22,6 +23,7 @@ import {
 import { api } from "@/services/api";
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [medicinesTotal, setMedicinesTotal] = useState(0);
   const [lowStock, setLowStock] = useState<any[]>([]);
   const [expiry, setExpiry] = useState<any[]>([]);
@@ -73,6 +75,7 @@ export default function Dashboard() {
         title="Pharmacy operations"
         subtitle="Keep medicine inventory, dispensing, and stock alerts in one place."
         actionLabel="New dispense"
+        onAction={() => navigate("/dispense")}
       />
 
       {error && (

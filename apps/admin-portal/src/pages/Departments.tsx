@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Button,
   Input,
@@ -19,6 +20,7 @@ import { Plus, Building2 } from "lucide-react";
 import { api } from "@/services/api";
 
 export default function Departments() {
+  const navigate = useNavigate();
   const [departments, setDepartments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -76,21 +78,17 @@ export default function Departments() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
+          onClick={() => navigate("/departments")}
           className="rounded-[10px] border border-border bg-white px-4 py-2 text-sm font-semibold text-navy shadow-soft"
         >
           Departments
         </button>
         <button
           type="button"
+          onClick={() => navigate("/staff")}
           className="rounded-[10px] px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-navy"
         >
           Staff directory
-        </button>
-        <button
-          type="button"
-          className="rounded-[10px] px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-navy"
-        >
-          Roles &amp; permissions
         </button>
       </div>
 
@@ -171,7 +169,6 @@ export default function Departments() {
                 <TableHead>Staff</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
             <tbody>
@@ -184,14 +181,6 @@ export default function Departments() {
                   <TableCell className="text-muted">-</TableCell>
                   <TableCell className="text-muted">-</TableCell>
                   <TableCell className="text-muted">-</TableCell>
-                  <TableCell>
-                    <button
-                      type="button"
-                      className="text-sm font-semibold text-accent-dark transition-colors hover:underline"
-                    >
-                      Manage
-                    </button>
-                  </TableCell>
                 </TableRow>
               ))}
             </tbody>

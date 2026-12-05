@@ -18,7 +18,6 @@ import {
   CalendarDays,
   Clock,
   DollarSign,
-  MoreHorizontal,
   Users,
 } from "lucide-react";
 import { api } from "@/services/api";
@@ -189,7 +188,6 @@ export default function Dashboard() {
         label="ADMIN PORTAL"
         title="Hospital overview"
         subtitle="Track patient flow, capacity, and daily hospital operations."
-        actionLabel="Export report"
       />
 
       {error && (
@@ -278,13 +276,12 @@ export default function Dashboard() {
                 <TableHead>Department</TableHead>
                 <TableHead>Admitted</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
             <tbody>
               {recentPatients.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-2">
+                  <TableCell colSpan={4} className="py-2">
                     <EmptyState
                       title="No recent admissions"
                       description="Admissions recorded today will appear here."
@@ -314,15 +311,6 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={patient.status || "unknown"} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <button
-                        type="button"
-                        aria-label="Admission actions"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-page hover:text-navy"
-                      >
-                        <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                      </button>
                     </TableCell>
                   </TableRow>
                 ))

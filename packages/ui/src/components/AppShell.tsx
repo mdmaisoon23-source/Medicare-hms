@@ -1,7 +1,6 @@
 import * as React from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  Bell,
   Calendar,
   ChevronRight,
   LogOut,
@@ -262,14 +261,6 @@ export function AppShell({
           </div>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-muted transition-colors hover:bg-page hover:text-navy"
-            >
-              <Bell className="h-5 w-5" aria-hidden="true" />
-            </button>
-
             <div className="hidden min-w-0 items-center gap-3 md:flex">
               <Avatar name={displayName} size="md" />
               <div className="min-w-0">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Card,
   EmptyState,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<any>({});
   const [loading, setLoading] = useState(true);
 
@@ -34,6 +36,7 @@ export default function Dashboard() {
         title="Clinical workspace"
         subtitle="Review today's consultations, waiting patients, and clinical follow-ups."
         actionLabel="Open schedule"
+        onAction={() => navigate("/queue")}
       />
 
       {loading ? (

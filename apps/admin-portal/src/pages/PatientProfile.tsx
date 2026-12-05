@@ -38,8 +38,6 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-const tabs = ["Overview", "Visits & admissions", "Documents", "Billing", "Activity"];
-
 export default function PatientProfile() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -170,23 +168,6 @@ export default function PatientProfile() {
           </div>
         </div>
       </Card>
-
-      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-page p-1">
-        {tabs.map((tab, index) => (
-          <button
-            key={tab}
-            type="button"
-            className={[
-              "rounded-[10px] px-4 py-2 text-sm transition-colors",
-              index === 0
-                ? "bg-white font-semibold text-accent-dark shadow-sm"
-                : "font-medium text-muted hover:text-navy",
-            ].join(" ")}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card
