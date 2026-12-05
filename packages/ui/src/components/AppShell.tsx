@@ -47,13 +47,25 @@ function renderNavIcon(icon: NavItem["icon"]) {
   return <>{icon}</>;
 }
 
+function formatPathSegment(segment: string): string {
+  return decodeURIComponent(segment)
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 function getCurrentPage(pathname: string, navItems: NavItem[]): string {
   const matches = navItems.filter((item) => {
     if (item.to === "/") return pathname === "/";
     return pathname === item.to || pathname.startsWith(`${item.to}/`);
   });
 
-  if (matches.length === 0) return navItems[0]?.label ?? "Dashboard";
+  if (matches.length === 0) {
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.length > 0) {
+      return formatPathSegment(segments[segments.length - 1]);
+    }
+    return navItems[0]?.label ?? "Dashboard";
+  }
 
   return matches.reduce((longest, item) =>
     item.to.length > longest.to.length ? item : longest,
@@ -253,7 +265,9 @@ export function AppShell({
               type="search"
               placeholder="Search patients, records, or actions..."
               aria-label="Search patients, records, or actions"
-              className="h-10 w-full rounded-[10px] border border-transparent bg-page pl-9 pr-16 text-sm text-navy placeholder:text-muted focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent-soft"
+              title="Search coming soon"
+              disabled
+              className="h-10 w-full rounded-[10px] border border-transparent bg-page pl-9 pr-16 text-sm text-navy placeholder:text-muted focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
             />
             <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-white px-1.5 py-0.5 text-[10px] font-medium text-muted md:inline-flex">
               ⌘ K

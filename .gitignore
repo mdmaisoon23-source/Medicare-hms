@@ -35,3 +35,4 @@ htmlcov/
 
 # Alembic
 alembic/versions/*.py
+.playwright-mcp/

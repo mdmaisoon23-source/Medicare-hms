@@ -31,11 +31,39 @@ function formatDate(value?: string) {
   });
 }
 
+function isWithinRegistrationRange(value: string | undefined, range: string) {
+  if (range === "all") return true;
+  if (!value) return false;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return false;
+
+  const now = new Date();
+  if (range === "today") {
+    return (
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate()
+    );
+  }
+
+  const days = range === "week" ? 7 : range === "month" ? 30 : 0;
+  if (!days) return true;
+  const start = new Date(now);
+  start.setDate(start.getDate() - days);
+  return date >= start;
+}
+
+const PAGE_SIZE = 10;
+
 export default function PatientList() {
   const navigate = useNavigate();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("all");
+  const [page, setPage] = useState(1);
 
   const loadPatients = () => {
     setLoading(true);
@@ -53,7 +81,47 @@ export default function PatientList() {
     loadPatients();
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(patients.length / 10));
+  const filteredPatients = patients.filter((p: any) => {
+    const query = search.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      `${p.first_name || ""} ${p.last_name || ""}`
+        .toLowerCase()
+        .includes(query) ||
+      p.uhid?.toLowerCase().includes(query) ||
+      p.phone?.toLowerCase().includes(query);
+
+    const isActive = p.is_active !== false && p.status?.toLowerCase() !== "inactive";
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "active" ? isActive : !isActive);
+
+    const matchesDate = isWithinRegistrationRange(p.created_at, dateFilter);
+
+    return matchesSearch && matchesStatus && matchesDate;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filteredPatients.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagePatients = filteredPatients.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  const updateSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const updateStatus = (value: string) => {
+    setStatusFilter(value);
+    setPage(1);
+  };
+
+  const updateDate = (value: string) => {
+    setDateFilter(value);
+    setPage(1);
+  };
 
   return (
     <div className="space-y-6">
@@ -72,13 +140,23 @@ export default function PatientList() {
         <Input
           placeholder="Search name, UHID or phone"
           aria-label="Search patients"
+          value={search}
+          onChange={(e) => updateSearch(e.target.value)}
         />
-        <Select aria-label="Filter by status" defaultValue="all">
+        <Select
+          aria-label="Filter by status"
+          value={statusFilter}
+          onChange={(e) => updateStatus(e.target.value)}
+        >
           <option value="all">All statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
         </Select>
-        <Select aria-label="Filter by registration date" defaultValue="all">
+        <Select
+          aria-label="Filter by registration date"
+          value={dateFilter}
+          onChange={(e) => updateDate(e.target.value)}
+        >
           <option value="all">Registration date</option>
           <option value="today">Today</option>
           <option value="week">Last 7 days</option>
@@ -91,17 +169,14 @@ export default function PatientList() {
           <h2 className="text-lg font-semibold text-navy">Registered patients</h2>
         }
         footer={
-          !loading && !error && patients.length > 0 ? (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted">
-                Showing {patients.length} of {patients.length} patients
-              </p>
-              <Pagination
-                page={1}
-                totalPages={totalPages}
-                onPageChange={() => {}}
-              />
-            </div>
+          !loading && !error && filteredPatients.length > 0 ? (
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              totalItems={filteredPatients.length}
+              pageSize={PAGE_SIZE}
+            />
           ) : undefined
         }
       >
@@ -113,15 +188,17 @@ export default function PatientList() {
             message={error}
             onRetry={loadPatients}
           />
-        ) : patients.length === 0 ? (
+        ) : filteredPatients.length === 0 ? (
           <EmptyState
-            title="No patients yet"
-            description="No patients found. Register a new patient to get started."
+            title="No patients found"
+            description="Try adjusting your search or filters."
             action={
-              <Button variant="primary" onClick={() => navigate("/patients")}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Register patient
-              </Button>
+              patients.length === 0 ? (
+                <Button variant="primary" onClick={() => navigate("/patients")}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Register patient
+                </Button>
+              ) : undefined
             }
           />
         ) : (
@@ -133,11 +210,10 @@ export default function PatientList() {
                 <TableHead>Phone number</TableHead>
                 <TableHead>Blood group</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
             <tbody>
-              {patients.map((p: any) => (
+              {pagePatients.map((p: any) => (
                 <TableRow key={p.id}>
                   <TableCell>
                     <div className="font-semibold text-navy">
@@ -157,11 +233,6 @@ export default function PatientList() {
                         (p.is_active === false ? "Inactive" : "Active")
                       }
                     />
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-semibold text-accent-dark hover:underline">
-                      View record
-                    </span>
                   </TableCell>
                 </TableRow>
               ))}

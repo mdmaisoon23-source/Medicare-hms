@@ -122,7 +122,6 @@ export default function Departments() {
             page={1}
             totalPages={1}
             totalItems={departments.length}
-            pageSize={6}
             onPageChange={() => {}}
           />
         }

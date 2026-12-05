@@ -6,9 +6,10 @@ import { Button, Checkbox, Input } from "@medi-care/ui";
 interface SignInProps {
   onLogin?: (user: { role: string; email: string; name: string }) => void;
   onSubmit?: (data: { email: string; password: string }) => Promise<void> | void;
+  onForgot?: () => void;
 }
 
-export function SignIn({ onLogin, onSubmit }: SignInProps) {
+export function SignIn({ onLogin, onSubmit, onForgot }: SignInProps) {
   const [error, setError] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -247,13 +248,18 @@ export function SignIn({ onLogin, onSubmit }: SignInProps) {
                 checked={remember}
                 onChange={(event) => setRemember(event.target.checked)}
               />
-              <a
-                href="#"
-                onClick={(event) => event.preventDefault()}
-                className="shrink-0 text-sm font-semibold text-primary-dark transition-colors hover:text-primary"
-              >
-                Forgot password?
-              </a>
+              {onForgot && (
+                <a
+                  href="#"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onForgot();
+                  }}
+                  className="shrink-0 text-sm font-semibold text-primary-dark transition-colors hover:text-primary"
+                >
+                  Forgot password?
+                </a>
+              )}
             </div>
 
             {error && (
